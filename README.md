@@ -10,10 +10,10 @@ chuỗi.
 
 ## Trạng thái
 
-- Giai đoạn: `F3 Identity và store isolation đang triển khai`; F3-ID-01 đã có
-  identity/session/membership contract và security evidence.
-- Mục tiêu gần nhất: F3-ID-02 chốt provisioning user, store và membership ở
-  backend với audit-safe authorization.
+- Giai đoạn: `F4 KPH online MVP đang triển khai`; F4-KPH-01 đã có Store PWA demo
+  online end-to-end với session, catalog snapshot và ảnh private local.
+- Mục tiêu gần nhất: đóng screenshot acceptance, sau đó nối Excel export và
+  workflow approval/invalidation; offline sync vẫn để F5.
 - Backend runtime: Java 21, Spring Boot 4.1.0, Maven Wrapper 3.9.16; modular
   monolith + PostgreSQL.
 - Frontend: Store PWA và Admin Web trong cùng monorepo; API client dùng chung sinh
@@ -25,6 +25,8 @@ chuỗi.
 
 Xem [trạng thái hiện tại](docs/CURRENT_STATE.md) và
 [kế hoạch](docs/ROADMAP.md) trước khi bắt đầu công việc.
+
+Muốn chạy demo local, xem [hướng dẫn demo](docs/DEMO.md).
 
 ## Bắt đầu làm việc
 

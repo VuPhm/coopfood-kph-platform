@@ -45,7 +45,7 @@ còn lại chưa đóng.
 - Security matrix: chỉ CHT cùng membership được sửa, duyệt/vô hiệu hóa phiếu;
   không có bypass `CHAIN_ADMIN` ngầm.
 
-## F4 — KPH online MVP
+## F4 — KPH online MVP (đang triển khai; online demo slice đã có)
 
 - Quét/nhập barcode.
 - Tạo TPCN/TPTS, tối đa ba ảnh.
@@ -54,8 +54,9 @@ còn lại chưa đóng.
 - Snapshot catalog.
 - Luật ngày và Excel golden test.
 - Tái tạo giao diện từ UI DNA và kiểm tra behavior parity có chủ đích.
-- Chỉ bắt đầu sau khi screenshot tổng hợp, KPH/date/image/Excel fixtures và mọi
-  intentional deviation liên quan đã được phê duyệt.
+- Pure contract gate đã có executable evidence. Screenshot product review vẫn là
+  gate trước pilot; phạm vi demo online được mở theo ADR-0010 để kiểm chứng
+  session/snapshot/media end-to-end.
 
 ## F5 — Offline và đồng bộ
 

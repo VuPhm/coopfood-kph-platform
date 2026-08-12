@@ -3,13 +3,13 @@
 Chỉ duy trì một milestone đang hoạt động. Khi milestone hoàn tất, chuyển kết quả
 sang `CURRENT_STATE.md`, cập nhật roadmap rồi thay nội dung file này.
 
-## Milestone F4 — KPH online MVP (gate-first)
+## Milestone F4 — KPH online MVP (đang triển khai; online demo slice đã có)
 
 ### Mục tiêu
 
-Đóng executable golden/acceptance gate trước khi dựng KPH UI chính; sau đó mới
-triển khai vertical slice KPH online với store identity từ session, snapshot
-catalog và các contract ngày/ảnh/Excel đã được khóa.
+Đóng executable golden/acceptance gate và hoàn thiện online demo với store
+identity từ session, snapshot catalog và các contract ngày/ảnh/Excel đã được
+khóa. Screenshot product review vẫn là gate trước pilot.
 
 ### Đã hoàn tất trong milestone trước
 
@@ -24,20 +24,22 @@ catalog và các contract ngày/ảnh/Excel đã được khóa.
 
 ### Task cộng tác kế tiếp
 
-**F4-GATE-01 — executable golden fixture gate.** Chuyển kế hoạch fixture hiện có
-  thành test chạy được cho business date/KPH state/image metadata/Excel structure
-  và chuẩn bị screenshot tổng hợp để duyệt. Chưa dựng màn hình KPH chính hoặc
-  nối mutation KPH nếu gate chưa đạt.
+**F4-KPH-02 — closeout demo và acceptance evidence.** Dùng runtime Store PWA vừa
+  hoàn tất để chụp/review các scenario trong screenshot matrix, sau đó triển khai
+  Excel export và workflow approval/invalidation theo policy mới. Demo hiện tại
+  chỉ là online create/list; không mở offline sync hoặc production infrastructure.
 
-Không mở rộng sang KPH UI, ảnh, offline sync hoặc production infrastructure trong
-task này. `STORE_MANAGER` đúng membership vẫn là authority tạm thời duy nhất cho
-các thao tác KPH theo ADR-0006; `CHAIN_ADMIN` không có bypass ngầm.
+Không mở rộng sang offline sync hoặc production infrastructure trong task kế tiếp.
+`STORE_MANAGER` đúng membership vẫn là authority tạm thời duy nhất cho các thao
+tác KPH theo ADR-0006; `CHAIN_ADMIN` không có bypass ngầm.
 
 ### Phạm vi
 
 - Golden fixture tổng hợp/ẩn danh và test contract thuần cho date/KPH/image/Excel.
 - Acceptance evidence cho các interaction/affordance cần giữ từ UI DNA.
-- Chỉ sau khi gate pass mới mở migration/backend KPH slice đầu tiên.
+- Executable pure gate đã pass; online demo đã mở theo ADR-0010. Screenshot
+  product review vẫn là gate riêng trước pilot và không được tự động đánh dấu
+  approved theo implementation.
 
 ### Ngoài phạm vi
 
@@ -57,12 +59,14 @@ các thao tác KPH theo ADR-0006; `CHAIN_ADMIN` không có bypass ngầm.
 - Excel contract test khóa 16 cột logic, vùng ảnh O:Q, approver R và
   formula-injection guard; không so raw workbook bytes.
 - Backend full suite, fixture test và docs check pass. Actual media decoder/
-  stamper, workbook render review và screenshot baseline vẫn là điều kiện đóng
-  gate tiếp theo; chưa dựng KPH UI hoặc mutation trong task này.
+  stamper đã có ở local demo; workbook render review và screenshot baseline vẫn
+  là điều kiện đóng gate trước pilot. Approval/invalidation, export, offline và
+  camera scanner thật chưa thuộc slice hiện tại.
 
 ### Quyết định cần giữ nguyên
 
 - Store identity được quyết định từ session và membership ở backend, không từ
   payload client.
 - `STORE_MANAGER` đúng membership là role KPH authority tạm thời duy nhất.
-- Không dựng KPH UI chính trước khi screenshot/golden gate được duyệt.
+- Store PWA demo được mở theo ADR-0010; không đánh dấu screenshot approved trước
+  product review.

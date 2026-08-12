@@ -5,5 +5,7 @@
   "imageColumns":["O","P","Q"],
   "approverColumn":"R",
   "formulaInputs":["=1+1","+SUM(A1)","-danger","@mention","  =leading"],
-  "formulaExpected":["'=1+1","'+SUM(A1)","'-danger","'@mention","'  =leading"]
+  "formulaExpected":["'=1+1","'+SUM(A1)","'-danger","'@mention","'  =leading"],
+  "safeInputs":["SKU-000042","Sản phẩm thử nghiệm 01","NCC-0007","  plain text"],
+  "safeExpected":["SKU-000042","Sản phẩm thử nghiệm 01","NCC-0007","  plain text"]
 }

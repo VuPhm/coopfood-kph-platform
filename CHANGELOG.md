@@ -50,3 +50,21 @@ trong Git và ADR.
   tests khóa date rounding/status, option matrix TPCN/TPTS, image timestamp/
   resize manifest và Excel structural/formula guard; chưa đóng screenshot,
   actual media/export runtime hoặc approval gate.
+- F4-GATE-01 hardening: mở rộng fixture/test cho ngày cùng/ngược, status
+  precedence, detail `Khác` optional, aspect ratio/no-upscale và giá trị Excel
+  an toàn; chưa đóng screenshot, actual media/export runtime hoặc approval gate.
+- F4-GATE-01 traceability: thêm manifest provenance synthetic, approval status và
+  kiểm tra presentation date `dd/mm/yyyy`; fixture vẫn chờ product review.
+- F4-GATE-01 screenshot readiness: thêm ma trận scenario/viewport/seed/trace cho
+  screenshot tổng hợp; không tạo screenshot giả hoặc mở KPH UI trước approval.
+- F4-GATE-01 date hardening: khóa biên warning và chứng minh kết quả `LocalDate`
+  không đổi theo default timezone của runner.
+- F4-KPH-01: thêm migration/backend contract và Store PWA online demo cho login,
+  store-scoped KPH create/list, TPCN/TPTS option matrix, barcode snapshot,
+  NOT_FOUND manual fallback và private original/stamped JPEG media local; thêm
+  synthetic demo seed, OpenAPI/generated client và HTTP integration tests.
+- F4-KPH-02 UI parity: Store PWA kế thừa workspace legacy có chủ đích (entry rõ
+  loại, tab/count/selection, table desktop/card mobile, modal sectioned, lịch
+  trigger-only, image preview/lightbox và focus/Escape nhất quán). Nhãn người
+  dùng đổi thành “Thực phẩm khô & khác” và “Thực phẩm tươi sống”; enum hợp đồng
+  `TPCN`/`TPTS` không đổi để tương thích API/database.

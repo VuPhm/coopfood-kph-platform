@@ -56,7 +56,7 @@ class KphPlatformApplicationTests {
 		Integer appliedMigrations = jdbcTemplate.queryForObject(
 			"SELECT COUNT(*) FROM flyway_schema_history WHERE success",
 			(resultSet, rowNumber) -> resultSet.getInt(1));
-		Assertions.assertEquals(4, appliedMigrations);
+		Assertions.assertEquals(5, appliedMigrations);
 	}
 
 	private HttpResponse<String> get(HttpClient httpClient, String path) throws Exception {

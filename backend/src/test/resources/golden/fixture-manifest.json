@@ -1,0 +1,15 @@
+{
+  "id":"F4-GATE-01-MANIFEST",
+  "provenance":"synthetic",
+  "approvalStatus":"pending-product-review",
+  "approved":false,
+  "generatedBy":"F4-GATE-01",
+  "syntheticIdentifiers":["CF-DEMO-001","NCC-0007","SKU-000042","0890123456789"],
+  "fixtures":[
+    {"resource":"golden/dates/return-date-cases.json","tracePrefix":"DATE-"},
+    {"resource":"golden/dates/invalid-date-cases.json","tracePrefix":"DATE-"},
+    {"resource":"golden/kph/field-policy-cases.json","tracePrefix":"KPH-"},
+    {"resource":"golden/images/expected-manifest.json","tracePrefix":"IMG-"},
+    {"resource":"golden/excel/expected-structure.json","tracePrefix":"XLSX-"}
+  ]
+}

@@ -25,11 +25,15 @@ const requiredContract = [
   "operationId: updateAdminStore",
   "operationId: listAdminStoreMemberships",
   "operationId: upsertAdminStoreMembership",
+  "operationId: listKphRecords",
+  "operationId: createKphRecord",
+  "operationId: getKphPhoto",
   "CatalogImportPreview:",
   "CatalogPublishResponse:",
   "CatalogLookupResponse:",
   "LoginResponse:",
-  "StoreMembership:"
+  "StoreMembership:",
+  "KphRecordResponse:"
 ];
 const missing = requiredContract.filter((marker) => !spec.includes(marker));
 if (missing.length > 0) {
@@ -160,6 +164,53 @@ export interface UpdateStoreRequest {
 export interface MembershipRequest {
   role: "EMPLOYEE" | "STORE_MANAGER";
   active?: boolean;
+}
+
+export type KphType = "TPCN" | "TPTS";
+export type KphUnit = "EA" | "kg";
+export type KphCondition = "NEAR_EXPIRY" | "EXPIRED" | "DAMAGED" | "OTHER";
+export type KphResolution = "CANCEL" | "EXCHANGE" | "RETURN" | "OTHER";
+export type KphCatalogLookupStatus = "FOUND" | "NOT_FOUND" | "MANUAL";
+
+export interface KphCreateRequest {
+  type: KphType;
+  detectedDate: string;
+  quantity: number;
+  unit: KphUnit;
+  condition: KphCondition;
+  conditionDetail?: string;
+  resolution: KphResolution;
+  resolutionDetail?: string;
+  barcode?: string;
+  manualSkuCode?: string;
+  manualProductName?: string;
+  manualSupplierName?: string;
+  note?: string;
+}
+
+export interface KphRecordResponse {
+  id: string;
+  type: KphType;
+  detectedDate: string;
+  quantity: number;
+  unit: KphUnit;
+  condition: string;
+  conditionDetail?: string;
+  resolution: string;
+  resolutionDetail?: string;
+  barcode?: string;
+  catalogLookupStatus: KphCatalogLookupStatus;
+  snapshotSkuCode?: string;
+  snapshotProductName?: string;
+  snapshotSupplierCode?: string;
+  snapshotSupplierName?: string;
+  note?: string;
+  lifecycleState: "SUBMITTED" | "INVALIDATED";
+  storeCode: string;
+  storeName: string;
+  actorName: string;
+  photoCount: number;
+  createdAt: string;
 }
 
 export interface CatalogApiClientOptions {
@@ -337,6 +388,26 @@ export function createCatalogApiClient(options: CatalogApiClientOptions = {}) {
         "/api/catalog/lookup?" + query.toString(),
         { method: "GET" }
       );
+    },
+
+    listKphRecords(storeId: string): Promise<KphRecordResponse[]> {
+      return requestJson<KphRecordResponse[]>(
+        "/api/stores/" + encodeURIComponent(storeId) + "/kph", { method: "GET" }
+      );
+    },
+
+    createKphRecord(storeId: string, request: KphCreateRequest, photos: File[]): Promise<KphRecordResponse> {
+      const form = new FormData();
+      form.append("payload", new Blob([JSON.stringify(request)], { type: "application/json" }));
+      photos.forEach((photo) => form.append("photos", photo, photo.name));
+      return requestJson<KphRecordResponse>(
+        "/api/stores/" + encodeURIComponent(storeId) + "/kph", { method: "POST", body: form }
+      );
+    },
+
+    kphPhotoUrl(storeId: string, recordId: string, ordinal: number): string {
+      return joinUrl(baseUrl, "/api/stores/" + encodeURIComponent(storeId) + "/kph/"
+        + encodeURIComponent(recordId) + "/photos/" + ordinal);
     }
   };
 }
