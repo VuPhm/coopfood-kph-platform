@@ -1,0 +1,80 @@
+openapi: 3.1.0
+info:
+  title: Co.op Food KPH Catalog Import Preview API
+  version: 0.1.0
+  description: First manual-test contract for CSV catalog preview and staging.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/admin/catalog/imports/preview:
+    post:
+      operationId: previewCatalogImport
+      summary: Parse, validate and stage a catalog file without publishing it
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Preview result; VALIDATED or REJECTED batches remain staging-only.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogImportPreview'
+        '400':
+          description: Empty or unreadable upload.
+components:
+  schemas:
+    CatalogImportPreview:
+      type: object
+      required: [batchId, filename, checksumSha256, batchStatus, rowCount, errorCount, warningCount, batchMessages, rows]
+      properties:
+        batchId:
+          type: string
+          format: uuid
+        filename:
+          type: string
+        checksumSha256:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+        batchStatus:
+          type: string
+          enum: [VALIDATED, REJECTED]
+        rowCount:
+          type: integer
+        errorCount:
+          type: integer
+        warningCount:
+          type: integer
+        batchMessages:
+          type: array
+          items: { type: string }
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogImportRowPreview'
+    CatalogImportRowPreview:
+      type: object
+      required: [rowNumber, status, rawPayload, normalizedPayload, messages]
+      properties:
+        rowNumber:
+          type: integer
+        status:
+          type: string
+          enum: [VALID, WARNING, ERROR]
+        rawPayload:
+          type: object
+          additionalProperties: { type: string }
+        normalizedPayload:
+          type: object
+          additionalProperties: { type: string }
+        messages:
+          type: array
+          items: { type: string }

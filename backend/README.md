@@ -29,6 +29,27 @@ local.
 ./backend/mvnw -f backend/pom.xml verify
 ```
 
+## Manual smoke test catalog preview
+
+Bản manual đầu tiên dùng fixture CSV tổng hợp để kiểm tra upload → normalize →
+validate → staging; preview không tạo `catalog_version`. XLSX adapter và publish
+transaction chưa nằm trong bản này.
+
+```bash
+docker compose up -d postgres
+KPH_DATABASE_URL=jdbc:postgresql://localhost:5432/kph_platform \
+KPH_DATABASE_USERNAME=kph_app KPH_DATABASE_PASSWORD=kph_local_dev \
+./backend/mvnw -f backend/pom.xml spring-boot:run
+
+curl -X POST \
+  -F 'file=@backend/src/test/resources/catalog/valid-identifiers.csv;type=text/csv' \
+  http://localhost:8080/api/admin/catalog/imports/preview
+```
+
+Expected happy path: `batchStatus=VALIDATED`, `rowCount=3`, `errorCount=0`,
+leading zero vẫn giữ nguyên. Dùng `conflicting-barcode.csv` để thấy
+`batchStatus=REJECTED` và `BARCODE_CONFLICT`.
+
 Test integration khởi động PostgreSQL Testcontainers, áp dụng Flyway `V1` từ
 database trống rồi kiểm tra health/readiness. Docker phải hoạt động để test này
 thành công ở local lẫn CI; không được bỏ qua test để làm kiểm tra xanh.

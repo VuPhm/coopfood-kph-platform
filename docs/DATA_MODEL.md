@@ -21,6 +21,11 @@ suppliers ──< product_suppliers >── products ──< product_barcodes
 catalog_import_batches ──< import_rows ───┘
 ```
 
+Catalog published được version hóa bất biến: `products`, `suppliers` và các
+mapping barcode thuộc một `catalog_version`; lookup chỉ join version đang
+`current`. Vì vậy barcode có thể xuất hiện lại ở version lịch sử khác, nhưng
+trong cùng một version active barcode chỉ được ánh xạ tới một product.
+
 Các invariant:
 
 - `products.sku_code`: unique trong tập active theo policy đã chốt.

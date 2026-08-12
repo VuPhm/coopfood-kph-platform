@@ -4,7 +4,7 @@ Cập nhật: 2026-08-12
 
 ## Giai đoạn
 
-`Foundation — F1 đã hoàn tất; chuẩn bị F2 Catalog vertical slice`
+`F2 — Catalog vertical slice đang triển khai; persistence contract đã hoàn tất`
 
 Repository mới đã được tách khỏi ứng dụng GitHub Pages hiện tại. Runtime F1 đã
 được scaffold và xác nhận local với Java 21/Spring Boot/Maven Wrapper, PostgreSQL
@@ -104,6 +104,17 @@ phải đọc chúng thành string exact. File thật không được đưa vào
 - Không có blocker để tiếp tục foundation/catalog slice không chạm KPH UI.
 - F1 đã đạt evidence local và GitHub Actions trên draft PR #1: Docs check và
   Backend check đều pass. Không còn blocker để bắt đầu F2 Catalog vertical slice.
+- F2-CAT-01 đã hoàn tất: migration `V2` tạo staging/import rows, catalog version,
+  supplier/product/barcode tables; PostgreSQL constraints giữ identifier dạng
+  text, một barcode active không thể trỏ hai product và chỉ có một version current.
+- Fixture CSV tổng hợp cho identifier exact, leading zero và barcode conflict đã
+  được thêm vào backend test resources; persistence contract test chạy trên
+  PostgreSQL Testcontainers.
+- Bản test tay đầu tiên đã chạy qua backend local: upload CSV hợp lệ trả
+  `VALIDATED` với 3 dòng; upload barcode conflict trả `REJECTED`; cả hai không
+  tạo `catalog_version`. Backend và PostgreSQL local đã được dừng sau kiểm tra.
+- F2-CAT-02 mới hoàn tất phần CSV preview/staging; XLSX adapter, OpenAPI client
+  sinh cho frontend và publish API vẫn chưa hoàn tất.
 - KPH UI chính bị gate cho tới khi screenshot tổng hợp được duyệt, date/KPH/
   image/Excel golden fixtures thành test chạy được. Feature nào cần cửa sổ sửa/
   duyệt hoặc override khẩn cấp vẫn bị gate tới khi policy đó được chốt.

@@ -24,3 +24,7 @@ trong Git và ADR.
   PostgreSQL Compose và health/readiness đều pass.
 - Đóng F1 sau khi branch foundation được push lên GitHub và draft PR #1 pass
   Docs check cùng Backend check trên GitHub Actions.
+- F2-CAT-01: thêm catalog/import persistence contract V2, constraint barcode active
+  và fixture CSV tổng hợp cho identifier exact, leading zero và barcode conflict.
+- F2-CAT-02 bước đầu: thêm CSV preview API, normalize/validation theo dòng và
+  manual smoke test happy path/conflict; chưa publish catalog.
