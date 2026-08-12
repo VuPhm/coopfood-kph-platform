@@ -18,12 +18,14 @@ sản phẩm.
 - F2-CAT-02: CSV/XLSX parser adapter, normalize/row validation, barcode/SKU
   conflict detection, cell-type/precision guards, giới hạn file/dòng và HTTP
   preview staging đã có contract test.
+- F2-CAT-03: publish transaction idempotent theo batch và lookup current catalog
+  với trạng thái `found`/`not-found` đã có integration contract test.
 
 ### Task cộng tác kế tiếp
 
-**F2-CAT-03 — publish transaction + lookup contract.** Tạo catalog version mới
- nguyên tử từ batch đã `VALIDATED`, giữ retry cùng checksum idempotent, rồi mở
- lookup chỉ đọc version current và trả tối đa một product active.
+**F2-CAT-04 — generated client và admin preview/publish handoff.** Đồng bộ
+ OpenAPI với client dùng chung cho Admin Web/Store PWA và dựng UI tối thiểu cho
+ upload → preview → publish; không dựng màn hình KPH chính.
 
 Không để preview/staging xuất hiện trong lookup; không publish batch `REJECTED`,
 batch có nhiều NCC cho cùng SKU, hoặc batch chưa qua contract validation.

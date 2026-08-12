@@ -50,6 +50,17 @@ Expected happy path: `batchStatus=VALIDATED`, `rowCount=3`, `errorCount=0`,
 leading zero vẫn giữ nguyên. Dùng `conflicting-barcode.csv` để thấy
 `batchStatus=REJECTED` và `BARCODE_CONFLICT`.
 
+Publish batch đã validate và lookup barcode dùng các endpoint:
+
+```bash
+curl -X POST \
+  http://localhost:8080/api/admin/catalog/imports/{batchId}/publish
+curl 'http://localhost:8080/api/catalog/lookup?barcode=0890123456789'
+```
+
+Publish retry cùng `batchId` trả cùng catalog version. Lookup chỉ đọc version
+current; barcode chưa có trả `status=not-found` và không có `product`.
+
 Test integration khởi động PostgreSQL Testcontainers, áp dụng Flyway `V1` từ
 database trống rồi kiểm tra health/readiness. Docker phải hoạt động để test này
 thành công ở local lẫn CI; không được bỏ qua test để làm kiểm tra xanh.

@@ -30,3 +30,5 @@ trong Git và ADR.
   manual smoke test happy path/conflict; chưa publish catalog.
 - F2-CAT-02 tiếp: thêm XLSX cell-type adapter, giữ identifier exact, chặn formula/
   error/precision-loss và áp giới hạn file/dòng trước staging.
+- F2-CAT-03: thêm publish transaction idempotent theo batch và barcode lookup chỉ
+  đọc catalog current với trạng thái `found`/`not-found`.

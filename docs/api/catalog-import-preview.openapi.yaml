@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Co.op Food KPH Catalog Import Preview API
-  version: 0.1.0
-  description: CSV/XLSX catalog preview and staging contract; preview never publishes a catalog version.
+  version: 0.2.0
+  description: CSV/XLSX catalog preview, atomic publication and current-version barcode lookup.
 servers:
   - url: http://localhost:8080
 paths:
@@ -30,6 +30,47 @@ paths:
                 $ref: '#/components/schemas/CatalogImportPreview'
         '400':
           description: Empty, unreadable, oversized, or otherwise unsupported upload.
+  /api/admin/catalog/imports/{batchId}/publish:
+    post:
+      operationId: publishCatalogImport
+      summary: Publish one validated import batch atomically
+      parameters:
+        - name: batchId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Published version; retrying the same batch returns the same version.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogPublishResponse'
+        '404':
+          description: Import batch does not exist.
+        '409':
+          description: Batch is not VALIDATED or staged data is inconsistent.
+  /api/catalog/lookup:
+    get:
+      operationId: lookupCatalogBarcode
+      summary: Resolve one barcode in the current published catalog
+      parameters:
+        - name: barcode
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: FOUND or NOT_FOUND lookup result; NOT_FOUND has no product reference.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogLookupResponse'
+        '503':
+          description: Catalog lookup infrastructure error.
 components:
   schemas:
     CatalogImportPreview:
@@ -78,3 +119,46 @@ components:
         messages:
           type: array
           items: { type: string }
+    CatalogPublishResponse:
+      type: object
+      required: [batchId, catalogVersionId, versionNumber, status]
+      properties:
+        batchId:
+          type: string
+          format: uuid
+        catalogVersionId:
+          type: string
+          format: uuid
+        versionNumber:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum: [PUBLISHED]
+    CatalogLookupResponse:
+      type: object
+      required: [status, barcode]
+      properties:
+        status:
+          type: string
+          enum: [found, not-found, error]
+        barcode:
+          type: string
+        product:
+          oneOf:
+            - $ref: '#/components/schemas/CatalogLookupProduct'
+            - type: 'null'
+    CatalogLookupProduct:
+      type: object
+      required: [barcode, skuCode, productName, supplierCode, supplierName]
+      properties:
+        barcode:
+          type: string
+        skuCode:
+          type: string
+        productName:
+          type: string
+        supplierCode:
+          type: string
+        supplierName:
+          type: string

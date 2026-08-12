@@ -116,7 +116,10 @@ phải đọc chúng thành string exact. File thật không được đưa vào
 - F2-CAT-02 đã hoàn tất CSV/XLSX preview-staging: XLSX đọc theo cell type, giữ
   identifier exact, chặn formula/error/precision-loss và áp giới hạn mặc định
   10 MiB/10.000 dòng. OpenAPI preview đã cập nhật; chưa có generated frontend
-  client và publish API vẫn chưa hoàn tất.
+  client.
+- F2-CAT-03 đã hoàn tất publish/lookup contract: batch `VALIDATED` được publish
+  nguyên tử vào version current, retry cùng batch trả lại cùng version; lookup
+  chỉ đọc catalog current và trả `found`/`not-found`, không lộ staging.
 - KPH UI chính bị gate cho tới khi screenshot tổng hợp được duyệt, date/KPH/
   image/Excel golden fixtures thành test chạy được. Feature nào cần cửa sổ sửa/
   duyệt hoặc override khẩn cấp vẫn bị gate tới khi policy đó được chốt.
