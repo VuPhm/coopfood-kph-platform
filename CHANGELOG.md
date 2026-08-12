@@ -46,3 +46,7 @@ trong Git và ADR.
   tests, append-only audit metadata đã lọc, migration V4 và generated client;
   chưa mở public registration, invitation, SSO/MFA hoặc quyền KPH cho
   `CHAIN_ADMIN`.
+- F4-GATE-01 bước đầu: thêm synthetic executable contract fixtures và pure policy
+  tests khóa date rounding/status, option matrix TPCN/TPTS, image timestamp/
+  resize manifest và Excel structural/formula guard; chưa đóng screenshot,
+  actual media/export runtime hoặc approval gate.

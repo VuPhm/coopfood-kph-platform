@@ -3,8 +3,9 @@
 ## Mục tiêu và trạng thái
 
 Kế hoạch này chuyển các behavior đã inventory thành bằng chứng chạy lặp lại,
-không sao chép bundle legacy. Hiện trạng: **đã lập plan, chưa tạo/duyệt golden
-file**. Vì vậy golden-test gate trước KPH UI vẫn đang mở.
+không sao chép bundle legacy. Hiện trạng: **đã có executable contract fixtures
+cho date/KPH/image/Excel; chưa duyệt golden file hoặc screenshot baseline**. Vì
+vậy golden-test gate trước KPH UI vẫn đang mở.
 
 Fixture phải tổng hợp hoặc ẩn danh; không dùng workbook, ảnh, tên nhân viên, mã
 cửa hàng hoặc catalog production. Không commit secret/password thực.
@@ -56,6 +57,24 @@ test-fixtures/
 Tên/mã tổng hợp đề xuất: store `CF-DEMO-001`, người dùng `Nguyễn An Demo`, NCC
 `NCC-0007`, SKU `SKU-000042`, barcode `0890123456789`, sản phẩm
 `Sản phẩm thử nghiệm 01`. Chúng không được trùng dữ liệu thật đã khảo sát.
+
+## Executable contract slice F4-GATE-01
+
+Slice đầu tiên được đặt tại `backend/src/test/resources/golden/` và được chạy bởi
+`GoldenFixtureContractTests`:
+
+- `dates/return-date-cases.json`: shelf life inclusive, round 20%/40%, hạn lùi,
+  warning window và trace DATE.
+- `kph/field-policy-cases.json`: option matrix/default của TPCN/TPTS và normalize
+  `Khác`/`KHÁC`, trace KPH.
+- `images/expected-manifest.json`: timestamp precedence EXIF → lastModified →
+  controlled clock, resize trong 1280×720 và không upscale, trace IMG.
+- `excel/expected-structure.json`: 16 cột logic, mở ảnh O:Q, approver R và
+  formula-injection neutralization, trace XLSX.
+
+Đây là contract/policy evidence tổng hợp, không phải golden binary. Actual image
+decoder/stamper, workbook generator/render review và screenshot baseline vẫn cần
+được scaffold/duyệt trước khi đóng gate.
 
 ## Golden ngày và duration
 

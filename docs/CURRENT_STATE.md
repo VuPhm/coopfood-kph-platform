@@ -157,6 +157,11 @@ phải đọc chúng thành string exact. File thật không được đưa vào
   security HTTP tests khóa CSRF, role denial, inactive target, session revoke
   sau deactivate và audit metadata không chứa password/session; OpenAPI 0.4,
   generated client và docs check đã đồng bộ.
+- F4-GATE-01 đang triển khai: thêm executable synthetic contract fixtures và pure
+  policy tests cho date, KPH option matrix, image timestamp/resize manifest và
+  Excel 16-column/O:Q/R/formula guard. Test class `GoldenFixtureContractTests`
+  hiện pass 6 tests; fixtures đặt trong backend test resources và có trace tới
+  behavior inventory.
 - KPH UI chính bị gate cho tới khi screenshot tổng hợp được duyệt, date/KPH/
   image/Excel golden fixtures thành test chạy được. Feature nào cần cửa sổ sửa/
   duyệt hoặc override khẩn cấp vẫn bị gate tới khi policy đó được chốt.
