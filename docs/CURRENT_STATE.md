@@ -1,6 +1,6 @@
 # Trạng thái hiện tại
 
-Cập nhật: 2026-08-12
+Cập nhật: 2026-08-13
 
 ## Giai đoạn
 
@@ -160,8 +160,11 @@ phải đọc chúng thành string exact. File thật không được đưa vào
 - F4-GATE-01 đang triển khai: thêm executable synthetic contract fixtures và pure
   policy tests cho date, KPH option matrix, image timestamp/resize manifest và
   Excel 16-column/O:Q/R/formula guard. Test class `GoldenFixtureContractTests`
-  hiện pass 6 tests; fixtures đặt trong backend test resources và có trace tới
-  behavior inventory.
+  hiện pass 8 test methods; fixture đã bổ sung biên validation ngày, precedence
+  trạng thái, detail optional của `Khác`, kiểm tra aspect ratio/no-upscale và
+  safe formula values. Manifest synthetic/provenance và presentation date
+  `dd/mm/yyyy` đã được khóa bằng test; fixtures đặt trong backend test resources
+  và có trace tới behavior inventory.
 - KPH UI chính bị gate cho tới khi screenshot tổng hợp được duyệt, date/KPH/
   image/Excel golden fixtures thành test chạy được. Feature nào cần cửa sổ sửa/
   duyệt hoặc override khẩn cấp vẫn bị gate tới khi policy đó được chốt.

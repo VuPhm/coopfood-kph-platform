@@ -63,8 +63,12 @@ Tên/mã tổng hợp đề xuất: store `CF-DEMO-001`, người dùng `Nguyễ
 Slice đầu tiên được đặt tại `backend/src/test/resources/golden/` và được chạy bởi
 `GoldenFixtureContractTests`:
 
-- `dates/return-date-cases.json`: shelf life inclusive, round 20%/40%, hạn lùi,
-  warning window và trace DATE.
+- `fixture-manifest.json`: provenance synthetic, trạng thái approval và danh mục
+  resource/trace prefix; manifest phải giữ `approved=false` cho tới khi nghiệp vụ
+  duyệt fixture.
+- `dates/return-date-cases.json` và `dates/invalid-date-cases.json`: shelf life
+  inclusive, round 20%/40%, hạn lùi, warning window, status precedence, biên
+  `HSD == NSX`/`HSD < NSX` và trace DATE.
 - `kph/field-policy-cases.json`: option matrix/default của TPCN/TPTS và normalize
   `Khác`/`KHÁC`, trace KPH.
 - `images/expected-manifest.json`: timestamp precedence EXIF → lastModified →

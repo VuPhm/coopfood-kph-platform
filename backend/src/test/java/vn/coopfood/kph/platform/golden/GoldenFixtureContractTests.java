@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,27 @@ import vn.coopfood.kph.platform.domain.media.ImageFixturePolicy;
 class GoldenFixtureContractTests {
 
 	private final ObjectMapper objectMapper = new ObjectMapper();
+	private static final DateTimeFormatter DISPLAY_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+	@Test
+	void fixtureManifestLocksSyntheticProvenanceAndBehaviorTraceability() throws IOException {
+		JsonNode manifest = readObject("golden/fixture-manifest.json");
+		assertEquals("synthetic", manifest.get("provenance").asText());
+		assertEquals("pending-product-review", manifest.get("approvalStatus").asText());
+		assertFalse(manifest.get("approved").asBoolean());
+		assertEquals("F4-GATE-01", manifest.get("generatedBy").asText());
+		assertFalse(manifest.get("syntheticIdentifiers").isEmpty());
+		for (JsonNode entry : manifest.get("fixtures")) {
+			String resource = entry.get("resource").asText();
+			String tracePrefix = entry.get("tracePrefix").asText();
+			JsonNode fixture = readObject(resource);
+			if (fixture.isArray()) {
+				for (JsonNode record : fixture) assertTraceable(record, tracePrefix, resource);
+			} else {
+				assertTraceable(fixture, tracePrefix, resource);
+			}
+		}
+	}
 
 	@Test
 	void dateFixturesLockInclusiveShelfLifeAndRounding() throws IOException {
@@ -33,6 +55,24 @@ class GoldenFixtureContractTests {
 			assertEquals(fixture.get("round40").asLong(), result.round40(), fixture.get("id").asText());
 			assertEquals(date(fixture, "returnDate"), result.returnDate(), fixture.get("id").asText());
 			assertEquals(fixture.get("warningWindowDays").asLong(), result.warningWindowDays(), fixture.get("id").asText());
+			assertEquals(fixture.get("manufacturedDisplay").asText(), date(fixture, "manufactured").format(DISPLAY_DATE));
+			assertEquals(fixture.get("expiryDisplay").asText(), date(fixture, "expiry").format(DISPLAY_DATE));
+			assertEquals(fixture.get("returnDateDisplay").asText(), date(fixture, "returnDate").format(DISPLAY_DATE));
+			for (JsonNode statusCheck : fixture.path("statusChecks")) {
+				assertEquals(BusinessDateCalculator.Status.valueOf(statusCheck.get("expected").asText()),
+					result.statusAt(LocalDate.parse(statusCheck.get("today").asText())), fixture.get("id").asText());
+			}
+			assertFalse(fixture.get("trace").asText().isBlank());
+		}
+	}
+
+	@Test
+	void dateFixturesRejectSameOrReversedDatesWithoutCreatingAResult() throws IOException {
+		var calculator = new BusinessDateCalculator();
+		for (JsonNode fixture : readArray("golden/dates/invalid-date-cases.json")) {
+			var error = assertThrows(BusinessDateCalculator.InvalidBusinessDateException.class,
+				() -> calculator.calculate(date(fixture, "manufactured"), date(fixture, "expiry")), fixture.get("id").asText());
+			assertEquals(fixture.get("expectedError").asText(), error.getMessage(), fixture.get("id").asText());
 			assertFalse(fixture.get("trace").asText().isBlank());
 		}
 	}
@@ -45,6 +85,7 @@ class GoldenFixtureContractTests {
 		assertEquals(BusinessDateCalculator.Status.DANGER, result.statusAt(LocalDate.of(2026, 1, 16)));
 		assertEquals(BusinessDateCalculator.Status.DANGER, result.statusAt(LocalDate.of(2026, 1, 20)));
 		assertEquals(BusinessDateCalculator.Status.EXPIRED, result.statusAt(LocalDate.of(2026, 1, 21)));
+		assertThrows(IllegalArgumentException.class, () -> result.statusAt(null));
 	}
 
 	@Test
@@ -67,8 +108,22 @@ class GoldenFixtureContractTests {
 			assertEquals(fixture.get("defaultResolution").asText(), policy.defaultResolution().name());
 			assertEquals(fixture.get("emptyConditionDetail").asText(),
 				policy.normalizeConditionDetail(KphFieldPolicy.Condition.OTHER, ""));
+			assertEquals(fixture.get("blankConditionDetail").asText(),
+				policy.normalizeConditionDetail(KphFieldPolicy.Condition.OTHER, "  "));
+			assertEquals(fixture.get("nullConditionDetail").asText(),
+				policy.normalizeConditionDetail(KphFieldPolicy.Condition.OTHER, null));
+			assertEquals(fixture.get("providedConditionDetail").asText(),
+				policy.normalizeConditionDetail(KphFieldPolicy.Condition.OTHER, fixture.get("providedConditionDetail").asText()));
 			assertEquals(fixture.get("emptyResolutionDetail").asText(),
 				policy.normalizeResolutionDetail(KphFieldPolicy.Resolution.OTHER, ""));
+			assertEquals(fixture.get("blankResolutionDetail").asText(),
+				policy.normalizeResolutionDetail(KphFieldPolicy.Resolution.OTHER, "\t"));
+			assertEquals(fixture.get("nullResolutionDetail").asText(),
+				policy.normalizeResolutionDetail(KphFieldPolicy.Resolution.OTHER, null));
+			assertEquals(fixture.get("providedResolutionDetail").asText(),
+				policy.normalizeResolutionDetail(KphFieldPolicy.Resolution.OTHER, fixture.get("providedResolutionDetail").asText()));
+			assertEquals("ghi chú", policy.normalizeConditionDetail(KphFieldPolicy.Condition.NEAR_EXPIRY, "ghi chú"));
+			assertEquals("ghi chú", policy.normalizeResolutionDetail(KphFieldPolicy.Resolution.CANCEL, "ghi chú"));
 			assertFalse(fixture.get("trace").asText().isBlank());
 		}
 	}
@@ -87,6 +142,10 @@ class GoldenFixtureContractTests {
 			assertEquals(fixture.get("outputMime").asText(), plan.outputMime(), fixture.get("id").asText());
 			assertEquals(fixture.get("upscaled").asBoolean(), plan.upscaled(), fixture.get("id").asText());
 			assertTrue(plan.width() <= 1280 && plan.height() <= 720, fixture.get("id").asText());
+			assertTrue(plan.width() <= input.width() && plan.height() <= input.height(), fixture.get("id").asText());
+			assertTrue(Math.abs(((double) input.width() / input.height()) - ((double) plan.width() / plan.height())) < 0.01,
+				fixture.get("id").asText());
+			assertFalse(fixture.get("trace").asText().isBlank());
 		}
 	}
 
@@ -100,7 +159,10 @@ class GoldenFixtureContractTests {
 		assertEquals(fixture.get("approverColumn").asText(), contract.approverColumn());
 		assertEquals(strings(fixture.get("formulaExpected")),
 			strings(fixture.get("formulaInputs")).stream().map(contract::neutralizeFormula).toList());
+		assertEquals(strings(fixture.get("safeExpected")),
+			strings(fixture.get("safeInputs")).stream().map(contract::neutralizeFormula).toList());
 		assertThrows(IllegalArgumentException.class, () -> contract.imageColumn(4));
+		assertFalse(fixture.get("trace").asText().isBlank());
 	}
 
 	private JsonNode readObject(String resource) throws IOException {
@@ -132,5 +194,11 @@ class GoldenFixtureContractTests {
 		List<String> values = new ArrayList<>();
 		for (JsonNode item : node) values.add(item.asText());
 		return values;
+	}
+
+	private void assertTraceable(JsonNode fixture, String tracePrefix, String resource) {
+		assertFalse(fixture.get("id").asText().isBlank(), resource);
+		String[] traces = fixture.get("trace").asText().split("/");
+		assertTrue(traces.length > 0 && List.of(traces).stream().allMatch(trace -> trace.startsWith(tracePrefix)), resource);
 	}
 }

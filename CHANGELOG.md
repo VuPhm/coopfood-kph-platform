@@ -50,3 +50,8 @@ trong Git và ADR.
   tests khóa date rounding/status, option matrix TPCN/TPTS, image timestamp/
   resize manifest và Excel structural/formula guard; chưa đóng screenshot,
   actual media/export runtime hoặc approval gate.
+- F4-GATE-01 hardening: mở rộng fixture/test cho ngày cùng/ngược, status
+  precedence, detail `Khác` optional, aspect ratio/no-upscale và giá trị Excel
+  an toàn; chưa đóng screenshot, actual media/export runtime hoặc approval gate.
+- F4-GATE-01 traceability: thêm manifest provenance synthetic, approval status và
+  kiểm tra presentation date `dd/mm/yyyy`; fixture vẫn chờ product review.
