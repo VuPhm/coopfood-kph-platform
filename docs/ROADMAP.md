@@ -11,7 +11,9 @@ Roadmap là định hướng, không phải trạng thái. Trạng thái thật 
 ## F1 — Executable foundation
 
 - Java backend, PostgreSQL, Flyway, health, Testcontainers và CI.
-- Trích xuất UI DNA, behavior inventory và screen map từ legacy read-only.
+- Trích xuất/review UI DNA, behavior inventory, screen map và golden fixture plan
+  từ legacy read-only, có source provenance và dữ liệu tổng hợp.
+- Biến inventory thành gate traceable; chưa scaffold KPH UI trong F1.
 
 ## F2 — Catalog vertical slice
 
@@ -20,6 +22,10 @@ Roadmap là định hướng, không phải trạng thái. Trạng thái thật 
 - Publish catalog nguyên tử.
 - Lookup barcode trả 0 hoặc 1 sản phẩm.
 - Admin UI tối thiểu.
+- Tạo catalog/import/lookup golden fixtures, gồm nhiều barcode cùng SKU và
+  conflict một barcode → nhiều product.
+- Định nghĩa state scanner `found/not-found/error` theo UI DNA, nhưng chưa dựng
+  màn hình KPH chính khi golden gate chưa đóng.
 
 ## F3 — Identity và store isolation
 
@@ -35,6 +41,8 @@ Roadmap là định hướng, không phải trạng thái. Trạng thái thật 
 - Snapshot catalog.
 - Luật ngày và Excel golden test.
 - Tái tạo giao diện từ UI DNA và kiểm tra behavior parity có chủ đích.
+- Chỉ bắt đầu sau khi screenshot tổng hợp, KPH/date/image/Excel fixtures và mọi
+  intentional deviation liên quan đã được phê duyệt.
 
 ## F5 — Offline và đồng bộ
 

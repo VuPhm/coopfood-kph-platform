@@ -15,6 +15,10 @@
 - [Hợp đồng import catalog](IMPORT_CONTRACT.md)
 - [Mô hình dữ liệu](DATA_MODEL.md)
 - [Khai thác và migration legacy](LEGACY_MIGRATION.md)
+- [UI DNA legacy](legacy/UI_DNA.md)
+- [Behavior inventory legacy](legacy/BEHAVIOR_INVENTORY.md)
+- [Screen map legacy](legacy/SCREEN_MAP.md)
+- [Kế hoạch golden fixtures legacy](legacy/GOLDEN_FIXTURES_PLAN.md)
 - [Init prompt chuyển task](INIT_PROMPT.md)
 
 ## Kỹ thuật và chất lượng

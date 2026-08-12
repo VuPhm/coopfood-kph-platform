@@ -33,6 +33,7 @@ reference implementation để trích xuất hai tài sản độc lập:
 - `docs/legacy/BEHAVIOR_INVENTORY.md`.
 - `docs/legacy/SCREEN_MAP.md`.
 - `docs/legacy/EXCEL_COMPATIBILITY.md`.
+- `docs/legacy/GOLDEN_FIXTURES_PLAN.md`.
 - Screenshot baseline desktop/mobile của các luồng chính.
 - Golden fixtures cho ngày, phiếu, ảnh và Excel.
 
@@ -102,3 +103,11 @@ bao phủ: login/authorization mới và business logic legacy đều là releas
 Không bắt đầu làm lại màn hình KPH chính cho tới khi inventory tối thiểu hoàn tất
 và business golden tests được xác định. Foundation/catalog/auth có thể tiến hành
 song song nếu không thay đổi UI contract.
+
+Baseline inventory và fixture plan đã được trích ngày 2026-08-12; xem
+[UI DNA](legacy/UI_DNA.md),
+[behavior inventory](legacy/BEHAVIOR_INVENTORY.md),
+[screen map](legacy/SCREEN_MAP.md) và
+[kế hoạch golden fixtures](legacy/GOLDEN_FIXTURES_PLAN.md). Gate chỉ đóng khi
+fixture/screenshot cần thiết được phê duyệt và test tương ứng chạy được; tài liệu
+inventory một mình chưa đủ để bắt đầu KPH UI.

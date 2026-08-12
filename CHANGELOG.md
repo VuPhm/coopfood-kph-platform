@@ -10,3 +10,5 @@ trong Git và ADR.
 
 - Khởi tạo repository, bộ tài liệu nền và mô hình vận hành tiến hóa.
 - Handoff packet, init prompt và contract trích xuất UI/business DNA từ legacy.
+- Baseline UI DNA, behavior inventory, screen map và kế hoạch golden fixtures từ
+  legacy read-only; bổ sung gate rõ cho F1/F2 trước khi xây KPH UI.

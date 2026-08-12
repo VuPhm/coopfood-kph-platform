@@ -11,13 +11,14 @@ chuỗi.
 ## Trạng thái
 
 - Giai đoạn: `Foundation / chưa scaffold runtime`.
-- Mục tiêu gần nhất: import catalog → publish → quét barcode trả đúng một sản
-  phẩm.
+- Mục tiêu gần nhất: F1 executable foundation; F2 tiếp theo là import catalog →
+  publish → lookup barcode trả đúng `0 hoặc 1` sản phẩm.
 - Backend dự kiến: Java modular monolith + PostgreSQL.
 - Frontend dự kiến: Store PWA và Admin Web trong cùng monorepo.
 - Chưa có môi trường production hoặc dữ liệu thật trong repository.
-- UI/behavior legacy sẽ được khai thác read-only từ `tool-kph` trước khi xây lại
-  màn hình KPH; xem `docs/LEGACY_MIGRATION.md`.
+- Baseline UI/behavior legacy đã được khai thác read-only từ `tool-kph`; fixture
+  và screenshot approval vẫn là gate trước KPH UI. Xem
+  `docs/LEGACY_MIGRATION.md` và `docs/legacy/`.
 
 Xem [trạng thái hiện tại](docs/CURRENT_STATE.md) và
 [kế hoạch](docs/ROADMAP.md) trước khi bắt đầu công việc.
@@ -55,6 +56,7 @@ scripts/              Kiểm tra cục bộ và công cụ vận hành
 | Dữ liệu/import | `docs/DATA_MODEL.md`, `docs/IMPORT_CONTRACT.md` |
 | Bảo mật | `docs/SECURITY.md` |
 | Chất lượng | `docs/TEST_STRATEGY.md` |
+| UI/business DNA legacy | `docs/legacy/` |
 | Triển khai/vận hành | `docs/OPERATIONS.md` |
 
 ## Nguyên tắc
