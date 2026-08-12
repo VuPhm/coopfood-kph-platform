@@ -7,9 +7,9 @@ import java.time.Instant;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -22,17 +22,29 @@ public class CatalogImportPreviewService {
 	private final JdbcTemplate jdbcTemplate;
 	private final ObjectMapper objectMapper;
 	private final CatalogImportParser parser;
+	private final CatalogImportXlsxParser xlsxParser;
+	private final long maxFileSizeBytes;
+	private final int maxRows;
 
-	public CatalogImportPreviewService(JdbcTemplate jdbcTemplate, ObjectMapper objectMapper) {
+	public CatalogImportPreviewService(JdbcTemplate jdbcTemplate, ObjectMapper objectMapper,
+			CatalogImportXlsxParser xlsxParser,
+			@Value("${kph.catalog.import.max-file-size-bytes:10485760}") long maxFileSizeBytes,
+			@Value("${kph.catalog.import.max-rows:10000}") int maxRows) {
 		this.jdbcTemplate = jdbcTemplate;
 		this.objectMapper = objectMapper;
 		this.parser = new CatalogImportParser();
+		this.xlsxParser = xlsxParser;
+		this.maxFileSizeBytes = maxFileSizeBytes;
+		this.maxRows = maxRows;
 	}
 
 	@Transactional
 	public CatalogImportPreview preview(MultipartFile file) {
 		if (file == null || file.isEmpty()) {
 			throw new CatalogImportPreviewException("File import rỗng");
+		}
+		if (file.getSize() > maxFileSizeBytes) {
+			throw new CatalogImportPreviewException("FILE_SIZE_LIMIT_EXCEEDED:" + maxFileSizeBytes);
 		}
 		byte[] content;
 		try {
@@ -51,7 +63,9 @@ public class CatalogImportPreviewService {
 			// First upload for this checksum; parse and stage it below.
 		}
 
-		CatalogImportParser.ParsedImport parsed = parser.parse(content);
+		CatalogImportParser.ParsedImport parsed = isXlsx(file)
+			? xlsxParser.parse(content, maxRows)
+			: parser.parse(content, maxRows);
 		UUID batchId = UUID.randomUUID();
 		Timestamp now = Timestamp.from(Instant.now());
 		int errorCount = (int) parsed.rows().stream().filter(CatalogImportParser.ParsedRow::hasErrors).count()
@@ -144,6 +158,12 @@ public class CatalogImportPreviewService {
 		} catch (NoSuchAlgorithmException exception) {
 			throw new IllegalStateException("SHA-256 không có trong runtime", exception);
 		}
+	}
+
+	private boolean isXlsx(MultipartFile file) {
+		String filename = file.getOriginalFilename();
+		return (filename != null && filename.toLowerCase(java.util.Locale.ROOT).endsWith(".xlsx"))
+			|| "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet".equalsIgnoreCase(file.getContentType());
 	}
 
 	private record BatchRow(String checksum, String filename, String status) {

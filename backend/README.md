@@ -31,9 +31,9 @@ local.
 
 ## Manual smoke test catalog preview
 
-Bản manual đầu tiên dùng fixture CSV tổng hợp để kiểm tra upload → normalize →
-validate → staging; preview không tạo `catalog_version`. XLSX adapter và publish
-transaction chưa nằm trong bản này.
+Bản manual dùng fixture CSV/XLSX tổng hợp để kiểm tra upload → normalize →
+validate → staging; preview không tạo `catalog_version`. XLSX bị giới hạn 10 MiB
+và 10.000 dòng dữ liệu theo cấu hình mặc định.
 
 ```bash
 docker compose up -d postgres

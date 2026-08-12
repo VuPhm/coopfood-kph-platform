@@ -28,3 +28,5 @@ trong Git và ADR.
   và fixture CSV tổng hợp cho identifier exact, leading zero và barcode conflict.
 - F2-CAT-02 bước đầu: thêm CSV preview API, normalize/validation theo dòng và
   manual smoke test happy path/conflict; chưa publish catalog.
+- F2-CAT-02 tiếp: thêm XLSX cell-type adapter, giữ identifier exact, chặn formula/
+  error/precision-loss và áp giới hạn file/dòng trước staging.

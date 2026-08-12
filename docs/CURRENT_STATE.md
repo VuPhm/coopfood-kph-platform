@@ -113,8 +113,10 @@ phải đọc chúng thành string exact. File thật không được đưa vào
 - Bản test tay đầu tiên đã chạy qua backend local: upload CSV hợp lệ trả
   `VALIDATED` với 3 dòng; upload barcode conflict trả `REJECTED`; cả hai không
   tạo `catalog_version`. Backend và PostgreSQL local đã được dừng sau kiểm tra.
-- F2-CAT-02 mới hoàn tất phần CSV preview/staging; XLSX adapter, OpenAPI client
-  sinh cho frontend và publish API vẫn chưa hoàn tất.
+- F2-CAT-02 đã hoàn tất CSV/XLSX preview-staging: XLSX đọc theo cell type, giữ
+  identifier exact, chặn formula/error/precision-loss và áp giới hạn mặc định
+  10 MiB/10.000 dòng. OpenAPI preview đã cập nhật; chưa có generated frontend
+  client và publish API vẫn chưa hoàn tất.
 - KPH UI chính bị gate cho tới khi screenshot tổng hợp được duyệt, date/KPH/
   image/Excel golden fixtures thành test chạy được. Feature nào cần cửa sổ sửa/
   duyệt hoặc override khẩn cấp vẫn bị gate tới khi policy đó được chốt.

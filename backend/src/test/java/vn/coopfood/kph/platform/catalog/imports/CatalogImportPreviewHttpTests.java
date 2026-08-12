@@ -5,8 +5,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -86,6 +89,53 @@ class CatalogImportPreviewHttpTests {
 
 		Integer publishedVersions = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM catalog_versions", Integer.class);
 		org.junit.jupiter.api.Assertions.assertEquals(0, publishedVersions);
+	}
+
+	@Test
+	void previewStagesValidXlsxRowsWithoutPublishingCatalog() throws Exception {
+		MockMultipartFile file = new MockMultipartFile("file", "valid-identifiers.xlsx",
+			"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", validXlsx());
+
+		MvcResult result = mockMvc.perform(multipart("/api/admin/catalog/imports/preview").file(file))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.batchStatus").value("VALIDATED"))
+			.andExpect(jsonPath("$.rowCount").value(2))
+			.andExpect(jsonPath("$.rows[0].normalizedPayload.supplierCode").value("0007"))
+			.andExpect(jsonPath("$.rows[1].normalizedPayload.barcode").value("12345678901234"))
+			.andReturn();
+		CatalogImportPreview response = objectMapper.readValue(result.getResponse().getContentAsString(), CatalogImportPreview.class);
+
+		Integer stagedRows = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM catalog_import_rows WHERE batch_id = ?",
+			Integer.class, response.batchId());
+		Integer publishedVersions = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM catalog_versions", Integer.class);
+		org.junit.jupiter.api.Assertions.assertEquals(2, stagedRows);
+		org.junit.jupiter.api.Assertions.assertEquals(0, publishedVersions);
+	}
+
+	private byte[] validXlsx() throws IOException {
+		try (XSSFWorkbook workbook = new XSSFWorkbook(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+			Sheet sheet = workbook.createSheet("Sheet1");
+			String[] headers = {"NCC", "Tên NCC", "UPC", "SKU", "Tên sản phẩm "};
+			var header = sheet.createRow(0);
+			for (int index = 0; index < headers.length; index++) {
+				header.createCell(index).setCellValue(headers[index]);
+			}
+			var first = sheet.createRow(1);
+			first.createCell(0).setCellValue(7D);
+			first.getCell(0).getCellStyle().setDataFormat(workbook.createDataFormat().getFormat("0000"));
+			first.createCell(1).setCellValue("NCC Demo");
+			first.createCell(2).setCellValue("0890123456789");
+			first.createCell(3).setCellValue("SKU-000042");
+			first.createCell(4).setCellValue("Sản phẩm 01");
+			var second = sheet.createRow(2);
+			second.createCell(0).setCellValue("0008");
+			second.createCell(1).setCellValue("NCC Khác");
+			second.createCell(2).setCellValue(12345678901234D);
+			second.createCell(3).setCellValue("SKU-000099");
+			second.createCell(4).setCellValue("Sản phẩm 02");
+			workbook.write(output);
+			return output.toByteArray();
+		}
 	}
 
 	private byte[] resource(String path) throws IOException {

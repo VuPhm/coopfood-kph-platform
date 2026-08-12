@@ -23,20 +23,38 @@ public final class CatalogImportParser {
 		"tên sản phẩm", "productName");
 
 	public ParsedImport parse(byte[] bytes) {
+		return parse(bytes, Integer.MAX_VALUE);
+	}
+
+	public ParsedImport parse(byte[] bytes, int maxRows) {
 		if (bytes == null || bytes.length == 0) {
 			return ParsedImport.batchError("EMPTY_FILE");
 		}
 
 		List<List<String>> records = parseCsv(new String(bytes, StandardCharsets.UTF_8));
+		return parseRecords(records.stream()
+			.map(record -> record.stream().map(ImportCell::plain).toList())
+			.toList(), maxRows);
+	}
+
+	ParsedImport parseXlsxRecords(List<List<ImportCell>> records, int maxRows) {
+		return parseRecords(records, maxRows);
+	}
+
+	private ParsedImport parseRecords(List<List<ImportCell>> records, int maxRows) {
 		if (records.isEmpty() || isBlankRecord(records.get(0))) {
 			return ParsedImport.batchError("MISSING_HEADER");
 		}
+		long dataRowCount = records.stream().skip(1).filter(record -> !isBlankRecord(record)).count();
+		if (dataRowCount > maxRows) {
+			return ParsedImport.batchError("MAX_ROWS_EXCEEDED:" + maxRows);
+		}
 
-		List<String> headers = records.get(0);
+		List<ImportCell> headers = records.get(0);
 		Map<String, Integer> fieldColumns = new LinkedHashMap<>();
 		List<String> batchMessages = new ArrayList<>();
 		for (int index = 0; index < headers.size(); index++) {
-			String rawHeader = stripBom(headers.get(index));
+			String rawHeader = stripBom(headers.get(index).rawValue());
 			String field = HEADER_FIELDS.get(normalizeHeader(rawHeader));
 			if (field == null) {
 				batchMessages.add("UNKNOWN_HEADER:" + rawHeader.trim());
@@ -59,7 +77,7 @@ public final class CatalogImportParser {
 
 		List<ParsedRow> rows = new ArrayList<>();
 		for (int recordIndex = 1; recordIndex < records.size(); recordIndex++) {
-			List<String> record = records.get(recordIndex);
+			List<ImportCell> record = records.get(recordIndex);
 			if (isBlankRecord(record)) {
 				continue;
 			}
@@ -73,20 +91,28 @@ public final class CatalogImportParser {
 			Map<String, String> rawPayload = new LinkedHashMap<>();
 			Map<String, String> normalizedPayload = new LinkedHashMap<>();
 			for (int index = 0; index < headers.size(); index++) {
-				String rawHeader = stripBom(headers.get(index));
+				String rawHeader = stripBom(headers.get(index).rawValue());
 				String field = HEADER_FIELDS.get(normalizeHeader(rawHeader));
 				if (field == null) {
-					rawPayload.put(rawHeader.trim(), record.get(index));
+					rawPayload.put(rawHeader.trim(), record.get(index).rawValue());
 					continue;
 				}
-				String rawValue = record.get(index);
-				rawPayload.put(field, rawValue);
-				normalizedPayload.put(field, normalizeValue(rawValue));
+				ImportCell cell = record.get(index);
+				rawPayload.put(field, cell.rawValue());
+				normalizedPayload.put(field, cell.normalizedValue());
 			}
 
 			ParsedRow row = ParsedRow.valid(displayRowNumber, rawPayload, normalizedPayload);
+			for (int index = 0; index < headers.size(); index++) {
+				String field = HEADER_FIELDS.get(normalizeHeader(headers.get(index).rawValue()));
+				ImportCell cell = record.get(index);
+				if (field != null && cell.errorMessage() != null) {
+					row.addError(cell.errorMessage() + ":" + field);
+				}
+			}
 			for (String required : HEADER_FIELDS.values()) {
-				if (normalizedPayload.getOrDefault(required, "").isEmpty()) {
+				if (!row.messages().stream().anyMatch(message -> message.endsWith(":" + required))
+						&& normalizedPayload.getOrDefault(required, "").isEmpty()) {
 					row.addError("MISSING_VALUE:" + required);
 				}
 			}
@@ -173,7 +199,7 @@ public final class CatalogImportParser {
 			} else if (current == '\n' || current == '\r') {
 				record.add(cell.toString());
 				cell.setLength(0);
-				if (!record.isEmpty() && !isBlankRecord(record)) {
+				if (!record.isEmpty() && !isBlankCsvRecord(record)) {
 					records.add(record);
 				}
 				record = new ArrayList<>();
@@ -188,14 +214,18 @@ public final class CatalogImportParser {
 			record.add(cell.toString());
 		} else if (cell.length() > 0 || !record.isEmpty()) {
 			record.add(cell.toString());
-			if (!isBlankRecord(record)) {
+			if (!isBlankCsvRecord(record)) {
 				records.add(record);
 			}
 		}
 		return records;
 	}
 
-	private static boolean isBlankRecord(List<String> record) {
+	private static boolean isBlankRecord(List<? extends ImportCell> record) {
+		return record.isEmpty() || record.stream().allMatch(value -> value == null || value.rawValue().trim().isEmpty());
+	}
+
+	private static boolean isBlankCsvRecord(List<String> record) {
 		return record.isEmpty() || record.stream().allMatch(value -> value == null || value.trim().isEmpty());
 	}
 
@@ -209,6 +239,18 @@ public final class CatalogImportParser {
 
 	private static String normalizeValue(String value) {
 		return Normalizer.normalize(value == null ? "" : value, Normalizer.Form.NFC).trim();
+	}
+
+	record ImportCell(String rawValue, String normalizedValue, String errorMessage) {
+		static ImportCell plain(String value) {
+			String safeValue = value == null ? "" : value;
+			return new ImportCell(safeValue, normalizeValue(safeValue), null);
+		}
+
+		static ImportCell invalid(String rawValue, String errorMessage) {
+			String safeValue = rawValue == null ? "" : rawValue;
+			return new ImportCell(safeValue, "", errorMessage);
+		}
 	}
 
 	public record ParsedImport(List<ParsedRow> rows, List<String> batchMessages) {

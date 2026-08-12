@@ -15,17 +15,18 @@ sản phẩm.
 
 - F2-CAT-01: catalog/import persistence contract, version-current invariant và
   fixture/contract tests nền.
-- F2-CAT-02 phần đầu: CSV parser, normalize/row validation, barcode/SKU conflict
-  detection và HTTP preview staging đã có manual smoke test.
+- F2-CAT-02: CSV/XLSX parser adapter, normalize/row validation, barcode/SKU
+  conflict detection, cell-type/precision guards, giới hạn file/dòng và HTTP
+  preview staging đã có contract test.
 
 ### Task cộng tác kế tiếp
 
-**F2-CAT-02 tiếp — XLSX adapter và giới hạn import.** Đọc workbook tổng hợp thành
- staging rows, giữ kiểu cell để phát hiện formula/error/precision-loss, áp giới hạn
- file/số dòng đã cấu hình và giữ cùng contract normalize/validation của CSV.
+**F2-CAT-03 — publish transaction + lookup contract.** Tạo catalog version mới
+ nguyên tử từ batch đã `VALIDATED`, giữ retry cùng checksum idempotent, rồi mở
+ lookup chỉ đọc version current và trả tối đa một product active.
 
-Sau đó mới làm **F2-CAT-03 — publish transaction + lookup contract**; chưa được
-để preview/staging xuất hiện trong lookup hoặc tạo catalog version.
+Không để preview/staging xuất hiện trong lookup; không publish batch `REJECTED`,
+batch có nhiều NCC cho cùng SKU, hoặc batch chưa qua contract validation.
 
 ### Phạm vi
 
