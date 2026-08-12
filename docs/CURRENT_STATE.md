@@ -7,9 +7,9 @@ Cập nhật: 2026-08-12
 `Foundation — repository và hợp đồng dự án`
 
 Repository mới đã được tách khỏi ứng dụng GitHub Pages hiện tại. Runtime F1 đã
-được scaffold với Java 21/Spring Boot/Maven Wrapper, PostgreSQL Compose, Flyway
-baseline và Testcontainers smoke test; chưa có environment cloud hoặc dữ liệu
-production.
+được scaffold và xác nhận local với Java 21/Spring Boot/Maven Wrapper, PostgreSQL
+Compose, Flyway baseline và Testcontainers smoke test; chưa có environment cloud
+hoặc dữ liệu production.
 
 Baseline legacy extraction F1 đã hoàn tất ở mức tài liệu từ nhánh
 `codex/deploy-single-pages`, commit
@@ -25,6 +25,8 @@ Baseline legacy extraction F1 đã hoàn tất ở mức tài liệu từ nhánh
   ADR-0005; F1 sẽ dùng Spring MVC executable JAR.
 - F1 đã có local PostgreSQL-only Compose, Flyway `V1` không chứa domain schema,
   Actuator health/readiness và CI backend check dùng JDK 21 + Testcontainers.
+- Xác nhận local F1 ngày 2026-08-12: `mvn verify` chạy 1 Testcontainers smoke
+  test pass; Compose PostgreSQL healthy; backend local trả health/readiness `UP`.
 - Store PWA và Admin Web là hai entry point trong cùng monorepo.
 - Catalog import có staging/validation/publish.
 - Một barcode active chỉ trả về một sản phẩm active; một SKU có thể có nhiều
@@ -98,8 +100,9 @@ phải đọc chúng thành string exact. File thật không được đưa vào
 ## Gate và blocker
 
 - Không có blocker để tiếp tục foundation/catalog slice không chạm KPH UI.
-- Môi trường agent hiện có JDK 17 và Docker daemon chưa chạy; build/test backend
-  phải xác nhận lại trên JDK 21 + Docker hoặc CI trước khi đánh dấu F1 hoàn tất.
+- Không còn blocker local cho F1. Repository hiện chưa có Git remote, nên workflow
+  GitHub Actions chưa có evidence chạy trên pull request; không được coi F1 hoàn
+  tất cho tới khi remote/PR được cấu hình và check pass.
 - KPH UI chính bị gate cho tới khi screenshot tổng hợp được duyệt, date/KPH/
   image/Excel golden fixtures thành test chạy được. Feature nào cần cửa sổ sửa/
   duyệt hoặc override khẩn cấp vẫn bị gate tới khi policy đó được chốt.

@@ -20,3 +20,5 @@ trong Git và ADR.
   provenance Excel/logo legacy.
 - Khảo sát read-only file input catalog 12.08; thêm profile numeric-cell/header
   whitespace, fixture requirement và intake manifest cho logo legacy chưa import.
+- Xác nhận F1 local bằng JDK 21 + OrbStack: Testcontainers/Flyway smoke test,
+  PostgreSQL Compose và health/readiness đều pass.

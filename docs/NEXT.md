@@ -53,16 +53,18 @@ kiểm tra health endpoint và chạy test tự động trong CI.
 
 - Hoàn tất baseline tài liệu: `UI_DNA`, `BEHAVIOR_INVENTORY`, `SCREEN_MAP` và
   `GOLDEN_FIXTURES_PLAN`.
-- Còn lại trong F1: review/approval inventory, chọn test runner chỉ sau ADR
-  runtime, và lên evidence screenshot tổng hợp; chưa tạo KPH UI.
+- Backend runtime đã dùng Maven Surefire/JUnit + Testcontainers; còn lại trong F1
+  là review/approval inventory và lên evidence screenshot tổng hợp, chưa tạo KPH UI.
 
-### Vertical slice nhỏ kế tiếp được phép
+### Xác nhận còn lại để đóng F1
 
-Xác nhận F1 scaffold trên JDK 21 + Docker: `./backend/mvnw -f backend/pom.xml
-verify`, `docker compose up -d postgres` và health/readiness local. Nếu pass, cập
-nhật trạng thái/README rồi chỉ thêm CI validation/architecture test thật sự cần
-để đóng F1; không chọn UI framework, auth dependency, object storage hay catalog
-schema trước quyết định liên quan.
+Xác nhận local đã pass ngày 2026-08-12 bằng JDK 21 + OrbStack: Maven `verify`,
+Compose PostgreSQL healthy và health/readiness local `UP`. Repository chưa có Git
+remote; bước còn lại là cấu hình remote/push một PR
+để workflow `backend-check.yml` chạy thật. Nếu pass, cập nhật trạng thái/README
+rồi chỉ thêm CI validation/architecture test thật sự cần để đóng F1; không chọn UI
+framework, auth dependency, object storage hay catalog schema trước quyết định
+liên quan.
 
 ### Bước ngay sau F1
 
