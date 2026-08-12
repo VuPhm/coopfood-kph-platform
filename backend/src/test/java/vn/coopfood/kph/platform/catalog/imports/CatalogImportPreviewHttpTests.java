@@ -1,6 +1,8 @@
 package vn.coopfood.kph.platform.catalog.imports;
 
 import static org.hamcrest.Matchers.hasItem;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -19,6 +21,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -29,6 +32,7 @@ import tools.jackson.databind.ObjectMapper;
 @Testcontainers
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser(username = "catalog-admin", roles = "CATALOG_ADMIN")
 class CatalogImportPreviewHttpTests {
 
 	@Container
@@ -59,7 +63,8 @@ class CatalogImportPreviewHttpTests {
 		MockMultipartFile file = new MockMultipartFile("file", "valid-identifiers.csv", "text/csv",
 			resource("catalog/valid-identifiers.csv"));
 
-		MvcResult result = mockMvc.perform(multipart("/api/admin/catalog/imports/preview").file(file))
+		MvcResult result = mockMvc.perform(multipart("/api/admin/catalog/imports/preview").file(file)
+			.with(user("catalog-admin").roles("CATALOG_ADMIN")).with(csrf()))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.batchStatus").value("VALIDATED"))
 			.andExpect(jsonPath("$.rowCount").value(3))
@@ -81,7 +86,8 @@ class CatalogImportPreviewHttpTests {
 		MockMultipartFile file = new MockMultipartFile("file", "conflicting-barcode.csv", "text/csv",
 			resource("catalog/conflicting-barcode.csv"));
 
-		mockMvc.perform(multipart("/api/admin/catalog/imports/preview").file(file))
+		mockMvc.perform(multipart("/api/admin/catalog/imports/preview").file(file)
+			.with(user("catalog-admin").roles("CATALOG_ADMIN")).with(csrf()))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.batchStatus").value("REJECTED"))
 			.andExpect(jsonPath("$.errorCount").value(2))
@@ -96,7 +102,8 @@ class CatalogImportPreviewHttpTests {
 		MockMultipartFile file = new MockMultipartFile("file", "valid-identifiers.xlsx",
 			"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", validXlsx());
 
-		MvcResult result = mockMvc.perform(multipart("/api/admin/catalog/imports/preview").file(file))
+		MvcResult result = mockMvc.perform(multipart("/api/admin/catalog/imports/preview").file(file)
+			.with(user("catalog-admin").roles("CATALOG_ADMIN")).with(csrf()))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.batchStatus").value("VALIDATED"))
 			.andExpect(jsonPath("$.rowCount").value(2))

@@ -1,6 +1,8 @@
 package vn.coopfood.kph.platform.catalog.imports;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -21,6 +23,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -30,6 +33,7 @@ import tools.jackson.databind.ObjectMapper;
 @Testcontainers
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser(username = "catalog-admin", roles = "CATALOG_ADMIN")
 class CatalogPublishLookupHttpTests {
 
 	@Container
@@ -70,14 +74,16 @@ class CatalogPublishLookupHttpTests {
 	void publishCreatesOneCurrentVersionAndRetryIsIdempotent() throws Exception {
 		UUID batchId = upload("valid-identifiers.csv", "text/csv", resource("catalog/valid-identifiers.csv"));
 
-		MvcResult firstResult = mockMvc.perform(post("/api/admin/catalog/imports/{batchId}/publish", batchId))
+		MvcResult firstResult = mockMvc.perform(post("/api/admin/catalog/imports/{batchId}/publish", batchId)
+			.with(user("catalog-admin").roles("CATALOG_ADMIN")).with(csrf()))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.status").value("PUBLISHED"))
 			.andReturn();
 		CatalogPublishResponse first = objectMapper.readValue(firstResult.getResponse().getContentAsString(),
 			CatalogPublishResponse.class);
 
-		MvcResult retryResult = mockMvc.perform(post("/api/admin/catalog/imports/{batchId}/publish", batchId))
+		MvcResult retryResult = mockMvc.perform(post("/api/admin/catalog/imports/{batchId}/publish", batchId)
+			.with(user("catalog-admin").roles("CATALOG_ADMIN")).with(csrf()))
 			.andExpect(status().isOk())
 			.andReturn();
 		CatalogPublishResponse retry = objectMapper.readValue(retryResult.getResponse().getContentAsString(),
@@ -94,15 +100,18 @@ class CatalogPublishLookupHttpTests {
 	void lookupReadsOnlyCurrentPublishedCatalogAndHasExplicitNotFoundState() throws Exception {
 		UUID batchId = upload("valid-identifiers.csv", "text/csv", resource("catalog/valid-identifiers.csv"));
 
-		mockMvc.perform(get("/api/catalog/lookup").param("barcode", "0890123456789"))
+		mockMvc.perform(get("/api/catalog/lookup").param("barcode", "0890123456789")
+			.with(user("catalog-admin").roles("CATALOG_ADMIN")))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.status").value("not-found"))
 			.andExpect(jsonPath("$.product").doesNotExist());
 
-		mockMvc.perform(post("/api/admin/catalog/imports/{batchId}/publish", batchId))
+		mockMvc.perform(post("/api/admin/catalog/imports/{batchId}/publish", batchId)
+			.with(user("catalog-admin").roles("CATALOG_ADMIN")).with(csrf()))
 			.andExpect(status().isOk());
 
-		mockMvc.perform(get("/api/catalog/lookup").param("barcode", "0890123456789"))
+		mockMvc.perform(get("/api/catalog/lookup").param("barcode", "0890123456789")
+			.with(user("catalog-admin").roles("CATALOG_ADMIN")))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.status").value("found"))
 			.andExpect(jsonPath("$.product.barcode").value("0890123456789"))
@@ -111,7 +120,8 @@ class CatalogPublishLookupHttpTests {
 			.andExpect(jsonPath("$.product.supplierCode").value("0007"))
 			.andExpect(jsonPath("$.product.supplierName").value("NCC Demo"));
 
-		mockMvc.perform(get("/api/catalog/lookup").param("barcode", "9999999999999"))
+		mockMvc.perform(get("/api/catalog/lookup").param("barcode", "9999999999999")
+			.with(user("catalog-admin").roles("CATALOG_ADMIN")))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.status").value("not-found"))
 			.andExpect(jsonPath("$.barcode").value("9999999999999"))
@@ -121,14 +131,16 @@ class CatalogPublishLookupHttpTests {
 	@Test
 	void publishingNextBatchRetiresPreviousVersionAndLookupUsesNewSnapshot() throws Exception {
 		UUID firstBatchId = upload("valid-identifiers.csv", "text/csv", resource("catalog/valid-identifiers.csv"));
-		mockMvc.perform(post("/api/admin/catalog/imports/{batchId}/publish", firstBatchId))
+		mockMvc.perform(post("/api/admin/catalog/imports/{batchId}/publish", firstBatchId)
+			.with(user("catalog-admin").roles("CATALOG_ADMIN")).with(csrf()))
 			.andExpect(status().isOk());
 
 		byte[] replacement = ("NCC,Tên NCC,UPC,SKU,Tên sản phẩm\n"
 				+ "0007,NCC Demo,0890123456789,SKU-000042,Sản phẩm phiên bản 02\n")
 			.getBytes(java.nio.charset.StandardCharsets.UTF_8);
 		UUID secondBatchId = upload("replacement.csv", "text/csv", replacement);
-		mockMvc.perform(post("/api/admin/catalog/imports/{batchId}/publish", secondBatchId))
+		mockMvc.perform(post("/api/admin/catalog/imports/{batchId}/publish", secondBatchId)
+			.with(user("catalog-admin").roles("CATALOG_ADMIN")).with(csrf()))
 			.andExpect(status().isOk());
 
 		assertEquals(2, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM catalog_versions", Integer.class));
@@ -136,7 +148,8 @@ class CatalogPublishLookupHttpTests {
 		assertEquals(1, jdbcTemplate.queryForObject(
 			"SELECT COUNT(*) FROM catalog_versions WHERE source_batch_id = ? AND status = 'RETIRED'", Integer.class,
 			firstBatchId));
-		mockMvc.perform(get("/api/catalog/lookup").param("barcode", "0890123456789"))
+		mockMvc.perform(get("/api/catalog/lookup").param("barcode", "0890123456789")
+			.with(user("catalog-admin").roles("CATALOG_ADMIN")))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.status").value("found"))
 			.andExpect(jsonPath("$.product.productName").value("Sản phẩm phiên bản 02"));
@@ -146,7 +159,8 @@ class CatalogPublishLookupHttpTests {
 	void rejectedBatchCannotBePublished() throws Exception {
 		UUID batchId = upload("conflicting-barcode.csv", "text/csv", resource("catalog/conflicting-barcode.csv"));
 
-		mockMvc.perform(post("/api/admin/catalog/imports/{batchId}/publish", batchId))
+		mockMvc.perform(post("/api/admin/catalog/imports/{batchId}/publish", batchId)
+			.with(user("catalog-admin").roles("CATALOG_ADMIN")).with(csrf()))
 			.andExpect(status().isConflict())
 			.andExpect(jsonPath("$.code").value("BATCH_NOT_PUBLISHABLE"));
 		assertEquals(0, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM catalog_versions", Integer.class));
@@ -161,7 +175,8 @@ class CatalogPublishLookupHttpTests {
 					+ "WHERE batch_id = ? AND row_number = 2",
 			"Sản phẩm bị đổi ngoài contract", batchId);
 
-		mockMvc.perform(post("/api/admin/catalog/imports/{batchId}/publish", batchId))
+		mockMvc.perform(post("/api/admin/catalog/imports/{batchId}/publish", batchId)
+			.with(user("catalog-admin").roles("CATALOG_ADMIN")).with(csrf()))
 			.andExpect(status().isConflict())
 			.andExpect(jsonPath("$.code").value("PRODUCT_IDENTITY_CONFLICT"));
 		assertEquals(0, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM catalog_versions", Integer.class));
@@ -172,7 +187,8 @@ class CatalogPublishLookupHttpTests {
 
 	private UUID upload(String filename, String contentType, byte[] content) throws Exception {
 		MockMultipartFile file = new MockMultipartFile("file", filename, contentType, content);
-		MvcResult result = mockMvc.perform(multipart("/api/admin/catalog/imports/preview").file(file))
+		MvcResult result = mockMvc.perform(multipart("/api/admin/catalog/imports/preview").file(file)
+			.with(user("catalog-admin").roles("CATALOG_ADMIN")).with(csrf()))
 			.andExpect(status().isOk())
 			.andReturn();
 		return objectMapper.readValue(result.getResponse().getContentAsString(), CatalogImportPreview.class).batchId();

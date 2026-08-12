@@ -32,3 +32,12 @@ trong Git và ADR.
   error/precision-loss và áp giới hạn file/dòng trước staging.
 - F2-CAT-03: thêm publish transaction idempotent theo batch và barcode lookup chỉ
   đọc catalog current với trạng thái `found`/`not-found`.
+- F2-CAT-04: thêm generated TypeScript API client dùng chung và Admin Web handoff
+  tối thiểu cho upload → preview staging → publish; batch `REJECTED` không thể
+  publish từ UI.
+- F2-CAT-05: đóng catalog vertical slice sau khi backend verify 19 test, frontend/
+  docs checks và manual acceptance happy path, lookup `found`/`not-found` cùng
+  batch `REJECTED` đều pass bằng fixture tổng hợp.
+- F3-ID-01: thêm migration identity/store membership, Spring Security session và
+  CSRF, login/logout, role guard, tenant-aware store API, security tests, OpenAPI
+  client và Admin Web login gate; chưa có public registration hoặc SSO/MFA.

@@ -3,79 +3,64 @@
 Chỉ duy trì một milestone đang hoạt động. Khi milestone hoàn tất, chuyển kết quả
 sang `CURRENT_STATE.md`, cập nhật roadmap rồi thay nội dung file này.
 
-## Milestone F2 — Catalog vertical slice
+## Milestone F3 — Identity và store isolation
 
 ### Mục tiêu
 
-Xây catalog dùng được từ import XLSX preview → validate → publish nguyên tử →
-lookup barcode, với identifier được giữ exact dạng chuỗi và lookup trả `0 hoặc 1`
-sản phẩm.
+Xây nền tảng tài khoản, phiên đăng nhập, role và store membership để mọi request
+KPH/catalog về sau được backend xác định đúng danh tính và cửa hàng, không có
+đường truy cập chéo tenant.
 
 ### Đã hoàn tất trong milestone
 
-- F2-CAT-01: catalog/import persistence contract, version-current invariant và
-  fixture/contract tests nền.
-- F2-CAT-02: CSV/XLSX parser adapter, normalize/row validation, barcode/SKU
-  conflict detection, cell-type/precision guards, giới hạn file/dòng và HTTP
-  preview staging đã có contract test.
-- F2-CAT-03: publish transaction idempotent theo batch và lookup current catalog
-  với trạng thái `found`/`not-found` đã có integration contract test.
+- F2 Catalog đã hoàn tất. Kết quả và evidence được chuyển vào
+  `docs/CURRENT_STATE.md`; không còn task catalog mở trong milestone hiện tại.
+- F3-ID-01: migration identity/store membership, Spring Security session/CSRF,
+  login/logout, role guard, store contract, revoke refresh và security matrix đã
+  pass; OpenAPI/generated client và Admin Web login gate đã đồng bộ.
 
 ### Task cộng tác kế tiếp
 
-**F2-CAT-04 — generated client và admin preview/publish handoff.** Đồng bộ
- OpenAPI với client dùng chung cho Admin Web/Store PWA và dựng UI tối thiểu cho
- upload → preview → publish; không dựng màn hình KPH chính.
+**F3-ID-02 — user/store provisioning contract.** Chốt boundary quản trị để tạo,
+  vô hiệu hóa và cập nhật user, store, global role và membership; thêm audit-safe
+  validation và test matrix cho các thay đổi quyền. Chưa mở public registration,
+  SSO/MFA hoặc nối mutation KPH trước khi policy provisioning được khóa.
 
-Không để preview/staging xuất hiện trong lookup; không publish batch `REJECTED`,
-batch có nhiều NCC cho cùng SKU, hoặc batch chưa qua contract validation.
+Không mở rộng sang KPH UI, ảnh, offline sync hoặc production infrastructure trong
+task này. `STORE_MANAGER` đúng membership vẫn là authority tạm thời duy nhất cho
+các thao tác KPH theo ADR-0006; `CHAIN_ADMIN` không có bypass ngầm.
 
 ### Phạm vi
 
-- Migration và module `catalog` theo package-by-feature.
-- Import batch có upload metadata/checksum, parse, normalize, validation theo dòng
-  và validation toàn batch.
-- Preview không làm thay đổi catalog published.
-- Publish tạo catalog version mới trong transaction nguyên tử; retry cùng checksum
-  không tạo phiên bản trùng.
-- Lookup chỉ đọc catalog published và trả tối đa một product active.
-- Fixture tổng hợp cho barcode 13/14 chữ số, leading zero, numeric cell, header
-  whitespace, nhiều barcode cùng SKU và xung đột một barcode → nhiều product.
-- Contract state scanner `found/not-found/error`; `not-found` cho quét lại hoặc
-  fallback manual giữ barcode đã quét và cờ `NOT_FOUND`, không suy diễn product.
-- Admin UI tối thiểu cho upload/preview/publish nếu cần để nghiệm thu vertical
-  slice; không dựng màn hình KPH chính.
+- Migration và module `identity`/`stores` theo package-by-feature.
+- User, role, store và membership với identifier bất biến, trạng thái active và
+  constraint membership không trùng.
+- Session cookie an toàn, logout và boundary xác thực ở HTTP.
+- Authorization decision thuần cho membership hiện tại; không tin store identity
+  từ client khi xử lý dữ liệu tenant.
+- Security matrix tối thiểu cho user × role × store × action, gồm request thiếu
+  membership và cross-store access.
 
 ### Ngoài phạm vi
 
-- Auth, role và store membership.
 - KPH UI, ngày/hạn lùi, ảnh và Excel output nghiệp vụ.
 - Offline sync và production infrastructure.
-- Tự chọn NCC chính khi một SKU có nhiều NCC. Dữ liệu mơ hồ phải giữ ở staging
-  và không được publish khi chưa có policy nghiệp vụ.
+- SSO/MFA và policy retention chính thức; nếu cần sẽ tạo ADR riêng.
 
 ### Acceptance criteria
 
-- Migration áp dụng được từ database trống và catalog published không lộ dữ liệu
-  staging.
-- Identifier `NCC`, `UPC`, `SKU` được đọc/normalize như chuỗi exact, không qua
-  floating point và không mất leading zero.
-- Thiếu header/trường bắt buộc, cell formula/error/precision không bảo toàn,
-  barcode conflict hoặc batch vượt giới hạn tạo lỗi có thể hiển thị theo dòng/
-  batch và chặn publish.
-- Preview không làm thay đổi version published; publish hợp lệ tạo đúng một
-  version mới và rollback toàn bộ khi transaction lỗi.
-- Một SKU có nhiều barcode là hợp lệ; một barcode active không thể ánh xạ nhiều
-  product active; lookup không trả collection.
-- Lookup `found` trả đúng một product với SKU/tên sản phẩm/NCC; `not-found` trả
-  trạng thái để retry/manual và không có product reference; lỗi hạ tầng trả
-  `error` rõ ràng.
-- Unit/integration/contract tests khóa các fixture catalog và các invariant trên;
-  docs check cùng backend verify pass trong CI.
+- Migration áp dụng được từ database trống và session không chứa secret nhạy cảm.
+- Request không xác thực bị từ chối; user đúng membership chỉ thấy store được
+  phép, còn cross-store read/write bị từ chối ở backend.
+- Role/action matrix khóa việc `STORE_MANAGER` đúng membership là authority KPH
+  tạm thời; `CHAIN_ADMIN` không tự động bypass các thao tác KPH.
+- Logout vô hiệu hóa session; cookie có thuộc tính bảo mật phù hợp môi trường.
+- Unit/integration/security tests và docs check pass; không log password, session
+  hoặc dữ liệu cá nhân đầy đủ.
 
 ### Quyết định cần giữ nguyên
 
-- Barcode, SKU và mã NCC là identifier dạng chuỗi.
-- Một NCC có thể cung cấp nhiều sản phẩm.
-- Quy tắc chọn NCC chính chưa được suy diễn; cần ADR/acceptance criteria riêng
-  trước khi publish dữ liệu SKU nhiều NCC.
+- Store identity được quyết định từ session và membership ở backend, không từ
+  payload client.
+- `STORE_MANAGER` đúng membership là role KPH authority tạm thời duy nhất.
+- SSO/MFA chưa được suy diễn; cần ADR trước khi mở rộng auth policy.

@@ -1,15 +1,106 @@
 openapi: 3.1.0
 info:
-  title: Co.op Food KPH Catalog Import Preview API
-  version: 0.2.0
-  description: CSV/XLSX catalog preview, atomic publication and current-version barcode lookup.
+  title: Co.op Food KPH Identity and Catalog API
+  version: 0.3.0
+  description: Session identity, store membership, catalog preview, publication and current-version barcode lookup.
 servers:
   - url: http://localhost:8080
 paths:
+  /api/auth/login:
+    post:
+      operationId: login
+      summary: Create a server-side session
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated user summary and CSRF token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid credentials.
+  /api/auth/me:
+    get:
+      operationId: getCurrentUser
+      summary: Read the authenticated user and memberships
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Current user summary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          description: Authentication required.
+  /api/auth/logout:
+    post:
+      operationId: logout
+      summary: Invalidate the current server-side session
+      security:
+        - cookieAuth: []
+      responses:
+        '204':
+          description: Session invalidated.
+        '401':
+          description: Authentication required.
+  /api/stores:
+    get:
+      operationId: listMyStores
+      summary: List stores in the authenticated user's membership
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Store memberships visible to the current user.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StoreMembership'
+        '401':
+          description: Authentication required.
+  /api/stores/{storeId}:
+    get:
+      operationId: getMyStore
+      summary: Read one store only when the user belongs to it
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Store membership.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreMembership'
+        '401':
+          description: Authentication required.
+        '403':
+          description: User is not a member of the requested store.
   /api/admin/catalog/imports/preview:
     post:
       operationId: previewCatalogImport
       summary: Parse, validate and stage a catalog file without publishing it
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
       requestBody:
         required: true
         content:
@@ -34,6 +125,10 @@ paths:
     post:
       operationId: publishCatalogImport
       summary: Publish one validated import batch atomically
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
       parameters:
         - name: batchId
           in: path
@@ -56,6 +151,8 @@ paths:
     get:
       operationId: lookupCatalogBarcode
       summary: Resolve one barcode in the current published catalog
+      security:
+        - cookieAuth: []
       parameters:
         - name: barcode
           in: query
@@ -72,7 +169,71 @@ paths:
         '503':
           description: Catalog lookup infrastructure error.
 components:
+  parameters:
+    CsrfHeader:
+      name: X-XSRF-TOKEN
+      in: header
+      required: true
+      description: Raw token returned by login and stored in the XSRF-TOKEN cookie.
+      schema:
+        type: string
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
   schemas:
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+    LoginResponse:
+      type: object
+      required: [user, csrfToken]
+      properties:
+        user:
+          $ref: '#/components/schemas/UserResponse'
+        csrfToken:
+          type: string
+    UserResponse:
+      type: object
+      required: [id, username, displayName, roles, memberships]
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        displayName:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [EMPLOYEE, STORE_MANAGER, CATALOG_ADMIN, CHAIN_ADMIN]
+        memberships:
+          type: array
+          items:
+            $ref: '#/components/schemas/StoreMembership'
+    StoreMembership:
+      type: object
+      required: [storeId, storeCode, storeName, role]
+      properties:
+        storeId:
+          type: string
+          format: uuid
+        storeCode:
+          type: string
+        storeName:
+          type: string
+        role:
+          type: string
+          enum: [EMPLOYEE, STORE_MANAGER]
     CatalogImportPreview:
       type: object
       required: [batchId, filename, checksumSha256, batchStatus, rowCount, errorCount, warningCount, batchMessages, rows]

@@ -15,6 +15,8 @@ Trạng thái: `Proposed`, `Accepted`, `Rejected`, `Superseded`.
 | [0004](0004-business-date-contract.md) | Accepted | LocalDate và hợp đồng ngày hiện hữu |
 | [0005](0005-runtime-java-spring-boot-maven.md) | Accepted | Java 21, Spring Boot 4.1 và Maven Wrapper |
 | [0006](0006-kph-mvp-operating-policies.md) | Accepted | Fallback barcode, ngày, KPH authority, media và Excel MVP |
+| [0007](0007-frontend-tooling-and-api-client.md) | Accepted | Vite/TypeScript và generated API client dùng chung |
+| [0008](0008-identity-session-and-store-membership.md) | Accepted | Identity, session và store membership cho F3 |
 
 Không sửa lịch sử của ADR đã accepted để thay đổi quyết định; tạo ADR mới và
 đánh dấu ADR cũ `Superseded`.

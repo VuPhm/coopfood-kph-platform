@@ -1,0 +1,11 @@
+{
+  "name": "@coopfood-kph/api-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/generated/catalog-api.ts",
+      "default": "./src/generated/catalog-api.ts"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@coopfood-kph/admin-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@coopfood-kph/api-client": "file:../../packages/api-client"
+  }
+}

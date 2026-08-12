@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Co.op Food KPH catalog import preview and publish" />
+    <title>Catalog import | Co.op Food KPH</title>
+  </head>
+  <body>
+    <main id="app" class="page-shell">
+      <header class="page-header">
+        <p class="eyebrow">Admin Web · Catalog</p>
+        <h1>Nhập danh mục sản phẩm</h1>
+        <p class="lede">Upload file để kiểm tra staging trước khi phát hành catalog hiện hành.</p>
+        <div id="session-bar" class="session-bar hidden">
+          <span id="user-label"></span>
+          <button id="logout-button" class="button button-secondary" type="button">Đăng xuất</button>
+        </div>
+      </header>
+
+      <section id="login-section" class="card" aria-labelledby="login-title">
+        <div class="card-heading">
+          <div>
+            <p class="step-label">Phiên làm việc</p>
+            <h2 id="login-title">Đăng nhập Admin Web</h2>
+          </div>
+          <span class="pill pill-neutral">Bảo mật</span>
+        </div>
+        <form id="login-form">
+          <label class="field-label" for="username">Tên đăng nhập</label>
+          <input id="username" name="username" type="text" autocomplete="username" required />
+          <label class="field-label" for="password">Mật khẩu</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required />
+          <button id="login-button" class="button button-primary" type="submit">Đăng nhập</button>
+        </form>
+        <p id="login-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <div id="catalog-content" class="hidden">
+      <section class="card" aria-labelledby="upload-title">
+        <div class="card-heading">
+          <div>
+            <p class="step-label">Bước 1</p>
+            <h2 id="upload-title">Upload và preview</h2>
+          </div>
+          <span class="pill pill-neutral">CSV / XLSX</span>
+        </div>
+        <form id="import-form">
+          <label class="file-drop" for="catalog-file">
+            <span class="file-drop-title">Chọn file catalog</span>
+            <span id="file-name" class="file-drop-hint">Tối đa 10 MiB · 10.000 dòng dữ liệu</span>
+            <input id="catalog-file" name="file" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required />
+          </label>
+          <button id="preview-button" class="button button-primary" type="submit">Preview staging</button>
+        </form>
+        <p id="upload-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="preview-section" class="card hidden" aria-labelledby="preview-title">
+        <div class="card-heading">
+          <div>
+            <p class="step-label">Bước 2</p>
+            <h2 id="preview-title">Kết quả validation</h2>
+          </div>
+          <span id="batch-status" class="pill"></span>
+        </div>
+        <dl id="batch-summary" class="summary-grid"></dl>
+        <div id="batch-messages" class="message-stack hidden"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Dòng</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col">Barcode</th>
+                <th scope="col">SKU</th>
+                <th scope="col">Sản phẩm</th>
+                <th scope="col">NCC</th>
+                <th scope="col">Messages</th>
+              </tr>
+            </thead>
+            <tbody id="preview-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="publish-section" class="card hidden" aria-labelledby="publish-title">
+        <div class="card-heading">
+          <div>
+            <p class="step-label">Bước 3</p>
+            <h2 id="publish-title">Publish catalog</h2>
+          </div>
+          <span class="pill pill-neutral">Atomic</span>
+        </div>
+        <p id="publish-copy" class="body-copy">Chỉ batch đã VALIDATED mới có thể publish. Preview không thay đổi catalog published.</p>
+        <button id="publish-button" class="button button-primary" type="button" disabled>Publish catalog</button>
+        <p id="publish-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -32,8 +32,11 @@ local.
 ## Manual smoke test catalog preview
 
 Bản manual dùng fixture CSV/XLSX tổng hợp để kiểm tra upload → normalize →
-validate → staging; preview không tạo `catalog_version`. XLSX bị giới hạn 10 MiB
-và 10.000 dòng dữ liệu theo cấu hình mặc định.
+validate → staging; endpoint catalog hiện yêu cầu session authenticated và CSRF
+token. Preview không tạo `catalog_version`. XLSX bị giới hạn 10 MiB và 10.000
+dòng dữ liệu theo cấu hình mặc định. F3 chưa có public registration/provisioning
+API; cần account local đã được provision trước, hoặc dùng
+`IdentitySecurityHttpTests` làm fixture contract.
 
 ```bash
 docker compose up -d postgres
@@ -41,7 +44,13 @@ KPH_DATABASE_URL=jdbc:postgresql://localhost:5432/kph_platform \
 KPH_DATABASE_USERNAME=kph_app KPH_DATABASE_PASSWORD=kph_local_dev \
 ./backend/mvnw -f backend/pom.xml spring-boot:run
 
-curl -X POST \
+curl -c /tmp/kph-cookies.txt -sS -X POST \
+	-H 'Content-Type: application/json' \
+	-d '{"username":"<provisioned-user>","password":"<password>"}' \
+	http://localhost:8080/api/auth/login
+
+curl -b /tmp/kph-cookies.txt -X POST \
+	-H "X-XSRF-TOKEN: $(awk '$6 == \"XSRF-TOKEN\" {print $7}' /tmp/kph-cookies.txt)" \
   -F 'file=@backend/src/test/resources/catalog/valid-identifiers.csv;type=text/csv' \
   http://localhost:8080/api/admin/catalog/imports/preview
 ```

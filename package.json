@@ -1,0 +1,19 @@
+{
+  "name": "coopfood-kph-platform",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "generate:api-client": "node scripts/generate-api-client.mjs",
+    "build:admin": "npm --workspace apps/admin-web run build",
+    "check:api-client": "tsc --noEmit -p packages/api-client/tsconfig.json",
+    "check:admin": "tsc --noEmit -p apps/admin-web/tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.8.3",
+    "vite": "^7.0.0"
+  }
+}
