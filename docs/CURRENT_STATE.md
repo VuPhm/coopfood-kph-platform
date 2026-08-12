@@ -164,7 +164,9 @@ phải đọc chúng thành string exact. File thật không được đưa vào
   trạng thái, detail optional của `Khác`, kiểm tra aspect ratio/no-upscale và
   safe formula values. Manifest synthetic/provenance và presentation date
   `dd/mm/yyyy` đã được khóa bằng test; fixtures đặt trong backend test resources
-  và có trace tới behavior inventory.
+  và có trace tới behavior inventory. Ma trận screenshot tổng hợp đã được chuẩn
+  bị tại `docs/legacy/SCREENSHOT_ACCEPTANCE_MATRIX.md`; tất cả scenario còn
+  `pending-product-review` vì Store PWA runtime chưa được mở trước gate.
 - KPH UI chính bị gate cho tới khi screenshot tổng hợp được duyệt, date/KPH/
   image/Excel golden fixtures thành test chạy được. Feature nào cần cửa sổ sửa/
   duyệt hoặc override khẩn cấp vẫn bị gate tới khi policy đó được chốt.

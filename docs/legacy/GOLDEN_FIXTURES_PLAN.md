@@ -220,7 +220,9 @@ làm golden: trích descriptor/canonical expectations và chỉ dùng asset đã
 
 ## Visual screenshot baseline
 
-Dùng scenario trong [screen map](SCREEN_MAP.md), seed toàn dữ liệu synthetic và
+Ma trận acceptance chi tiết nằm trong
+[SCREENSHOT_ACCEPTANCE_MATRIX.md](SCREENSHOT_ACCEPTANCE_MATRIX.md). Dùng scenario
+trong [screen map](SCREEN_MAP.md), seed toàn dữ liệu synthetic và
 đóng băng business clock. Capture tối thiểu desktop 1440×900, mobile 390×844 và
 narrow 360×800 ở light color scheme:
 
