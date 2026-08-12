@@ -1,0 +1,4 @@
+[
+  {"id":"KPH-OPT-01","trace":"KPH-01/KPH-02/KPH-04","type":"TPCN","conditions":["NEAR_EXPIRY","EXPIRED","OTHER"],"defaultCondition":"NEAR_EXPIRY","resolutions":["CANCEL","EXCHANGE","RETURN","OTHER"],"defaultResolution":"CANCEL","emptyConditionDetail":"Khác","emptyResolutionDetail":"KHÁC"},
+  {"id":"KPH-OPT-02","trace":"KPH-01/KPH-03/KPH-05","type":"TPTS","conditions":["DAMAGED","NEAR_EXPIRY","EXPIRED","OTHER"],"defaultCondition":"DAMAGED","resolutions":["CANCEL","OTHER"],"defaultResolution":"CANCEL","emptyConditionDetail":"Khác","emptyResolutionDetail":"KHÁC"}
+]
