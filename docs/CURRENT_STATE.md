@@ -4,12 +4,14 @@ Cập nhật: 2026-08-12
 
 ## Giai đoạn
 
-`Foundation — repository và hợp đồng dự án`
+`Foundation — F1 đã hoàn tất; chuẩn bị F2 Catalog vertical slice`
 
 Repository mới đã được tách khỏi ứng dụng GitHub Pages hiện tại. Runtime F1 đã
 được scaffold và xác nhận local với Java 21/Spring Boot/Maven Wrapper, PostgreSQL
-Compose, Flyway baseline và Testcontainers smoke test; chưa có environment cloud
-hoặc dữ liệu production.
+Compose, Flyway baseline và Testcontainers smoke test. Repository GitHub đã được
+tạo, branch foundation đã push và draft PR #1 đã pass cả Docs check lẫn Backend
+check với PostgreSQL Testcontainers; chưa có environment cloud hoặc dữ liệu
+production.
 
 Baseline legacy extraction F1 đã hoàn tất ở mức tài liệu từ nhánh
 `codex/deploy-single-pages`, commit
@@ -100,9 +102,8 @@ phải đọc chúng thành string exact. File thật không được đưa vào
 ## Gate và blocker
 
 - Không có blocker để tiếp tục foundation/catalog slice không chạm KPH UI.
-- Không còn blocker local cho F1. Repository hiện chưa có Git remote, nên workflow
-  GitHub Actions chưa có evidence chạy trên pull request; không được coi F1 hoàn
-  tất cho tới khi remote/PR được cấu hình và check pass.
+- F1 đã đạt evidence local và GitHub Actions trên draft PR #1: Docs check và
+  Backend check đều pass. Không còn blocker để bắt đầu F2 Catalog vertical slice.
 - KPH UI chính bị gate cho tới khi screenshot tổng hợp được duyệt, date/KPH/
   image/Excel golden fixtures thành test chạy được. Feature nào cần cửa sổ sửa/
   duyệt hoặc override khẩn cấp vẫn bị gate tới khi policy đó được chốt.

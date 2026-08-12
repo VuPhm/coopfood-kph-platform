@@ -22,3 +22,5 @@ trong Git và ADR.
   whitespace, fixture requirement và intake manifest cho logo legacy chưa import.
 - Xác nhận F1 local bằng JDK 21 + OrbStack: Testcontainers/Flyway smoke test,
   PostgreSQL Compose và health/readiness đều pass.
+- Đóng F1 sau khi branch foundation được push lên GitHub và draft PR #1 pass
+  Docs check cùng Backend check trên GitHub Actions.

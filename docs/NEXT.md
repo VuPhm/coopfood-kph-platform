@@ -3,73 +3,60 @@
 Chỉ duy trì một milestone đang hoạt động. Khi milestone hoàn tất, chuyển kết quả
 sang `CURRENT_STATE.md`, cập nhật roadmap rồi thay nội dung file này.
 
-## Milestone F1 — Executable foundation
+## Milestone F2 — Catalog vertical slice
 
 ### Mục tiêu
 
-Từ một checkout sạch, chạy được backend + PostgreSQL cục bộ, áp dụng migration,
-kiểm tra health endpoint và chạy test tự động trong CI.
+Xây catalog dùng được từ import XLSX preview → validate → publish nguyên tử →
+lookup barcode, với identifier được giữ exact dạng chuỗi và lookup trả `0 hoặc 1`
+sản phẩm.
 
 ### Phạm vi
 
-- Áp dụng ADR-0005: Java 21, Spring Boot 4.1.0 và Maven Wrapper 3.9.16.
-- Scaffold backend theo package-by-feature.
-- Docker Compose chỉ cho PostgreSQL và object storage local nếu thật sự cần ở
-  slice đầu.
-- Flyway baseline.
-- Health/readiness endpoint.
-- Testcontainers smoke test.
-- CI build/test.
-- `.env.example`, không có secret thật.
-- Khởi tạo workstream legacy extraction: UI DNA, behavior inventory, screen map
-  và kế hoạch golden fixtures từ repo `tool-kph` ở chế độ read-only.
-- Duyệt baseline extraction hiện có, giữ trace ID vào test/acceptance criteria và
-  không bắt đầu KPH UI khi golden gate còn mở.
+- Migration và module `catalog` theo package-by-feature.
+- Import batch có upload metadata/checksum, parse, normalize, validation theo dòng
+  và validation toàn batch.
+- Preview không làm thay đổi catalog published.
+- Publish tạo catalog version mới trong transaction nguyên tử; retry cùng checksum
+  không tạo phiên bản trùng.
+- Lookup chỉ đọc catalog published và trả tối đa một product active.
+- Fixture tổng hợp cho barcode 13/14 chữ số, leading zero, numeric cell, header
+  whitespace, nhiều barcode cùng SKU và xung đột một barcode → nhiều product.
+- Contract state scanner `found/not-found/error`; `not-found` cho quét lại hoặc
+  fallback manual giữ barcode đã quét và cờ `NOT_FOUND`, không suy diễn product.
+- Admin UI tối thiểu cho upload/preview/publish nếu cần để nghiệm thu vertical
+  slice; không dựng màn hình KPH chính.
 
 ### Ngoài phạm vi
 
-- UI hoàn chỉnh.
-- Auth người dùng.
-- Import XLSX.
-- Offline sync.
-- Production infrastructure.
+- Auth, role và store membership.
+- KPH UI, ngày/hạn lùi, ảnh và Excel output nghiệp vụ.
+- Offline sync và production infrastructure.
+- Tự chọn NCC chính khi một SKU có nhiều NCC. Dữ liệu mơ hồ phải giữ ở staging
+  và không được publish khi chưa có policy nghiệp vụ.
 
 ### Acceptance criteria
 
-- Một lệnh documented dựng dependency local.
-- Một lệnh documented chạy backend.
-- Migration chạy được từ database trống.
-- Test kết nối PostgreSQL thật qua Testcontainers thành công.
-- CI chạy trên pull request.
-- Tài liệu setup có thể được một người khác thực hiện mà không hỏi tác giả.
-- Có inventory UI/behavior đủ để làm gate trước khi xây lại màn hình KPH.
-- Có source provenance, screen map và fixture matrix tổng hợp; không chứa dữ liệu
-  thật, ảnh cá nhân hoặc bundle legacy.
-- Các khác biệt giữa login/store membership mới và local profile legacy được mô
-  tả rõ, gồm policy tạm thời chỉ CHT đúng membership được sửa/duyệt/vô hiệu hóa;
-  không tự suy diễn cửa sổ thời gian hoặc override.
+- Migration áp dụng được từ database trống và catalog published không lộ dữ liệu
+  staging.
+- Identifier `NCC`, `UPC`, `SKU` được đọc/normalize như chuỗi exact, không qua
+  floating point và không mất leading zero.
+- Thiếu header/trường bắt buộc, cell formula/error/precision không bảo toàn,
+  barcode conflict hoặc batch vượt giới hạn tạo lỗi có thể hiển thị theo dòng/
+  batch và chặn publish.
+- Preview không làm thay đổi version published; publish hợp lệ tạo đúng một
+  version mới và rollback toàn bộ khi transaction lỗi.
+- Một SKU có nhiều barcode là hợp lệ; một barcode active không thể ánh xạ nhiều
+  product active; lookup không trả collection.
+- Lookup `found` trả đúng một product với SKU/tên sản phẩm/NCC; `not-found` trả
+  trạng thái để retry/manual và không có product reference; lỗi hạ tầng trả
+  `error` rõ ràng.
+- Unit/integration/contract tests khóa các fixture catalog và các invariant trên;
+  docs check cùng backend verify pass trong CI.
 
-### Trạng thái workstream legacy
+### Quyết định cần giữ nguyên
 
-- Hoàn tất baseline tài liệu: `UI_DNA`, `BEHAVIOR_INVENTORY`, `SCREEN_MAP` và
-  `GOLDEN_FIXTURES_PLAN`.
-- Backend runtime đã dùng Maven Surefire/JUnit + Testcontainers; còn lại trong F1
-  là review/approval inventory và lên evidence screenshot tổng hợp, chưa tạo KPH UI.
-
-### Xác nhận còn lại để đóng F1
-
-Xác nhận local đã pass ngày 2026-08-12 bằng JDK 21 + OrbStack: Maven `verify`,
-Compose PostgreSQL healthy và health/readiness local `UP`. Repository chưa có Git
-remote; bước còn lại là cấu hình remote/push một PR
-để workflow `backend-check.yml` chạy thật. Nếu pass, cập nhật trạng thái/README
-rồi chỉ thêm CI validation/architecture test thật sự cần để đóng F1; không chọn UI
-framework, auth dependency, object storage hay catalog schema trước quyết định
-liên quan.
-
-### Bước ngay sau F1
-
-F2: Catalog vertical slice — import preview/publish và lookup barcode `0 hoặc 1`.
-F2 phải dùng catalog fixtures trong golden plan, định nghĩa rõ state scan
-`found/not-found/error`; `not-found` phải cho quét lại hoặc fallback manual có cờ
-`NOT_FOUND` và giữ scanner/manual-input affordance đã inventory. Chưa mở rộng thành
-KPH UI khi F4 gate chưa đạt.
+- Barcode, SKU và mã NCC là identifier dạng chuỗi.
+- Một NCC có thể cung cấp nhiều sản phẩm.
+- Quy tắc chọn NCC chính chưa được suy diễn; cần ADR/acceptance criteria riêng
+  trước khi publish dữ liệu SKU nhiều NCC.

@@ -10,9 +10,9 @@ chuỗi.
 
 ## Trạng thái
 
-- Giai đoạn: `Foundation — repository và hợp đồng dự án`; runtime F1 đã scaffold
-  và xác nhận local, còn chờ remote/PR để đóng milestone.
-- Mục tiêu gần nhất: F1 executable foundation; F2 tiếp theo là import catalog →
+- Giai đoạn: `Foundation — F1 đã hoàn tất`; đang chuẩn bị F2 Catalog vertical
+  slice.
+- Mục tiêu gần nhất: F2 import catalog →
   publish → lookup barcode trả đúng `0 hoặc 1` sản phẩm.
 - Backend runtime: Java 21, Spring Boot 4.1.0, Maven Wrapper 3.9.16; modular
   monolith + PostgreSQL.
