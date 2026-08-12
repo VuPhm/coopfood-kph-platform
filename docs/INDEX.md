@@ -14,6 +14,8 @@
 - [Luật nghiệp vụ](DOMAIN_RULES.md)
 - [Hợp đồng import catalog](IMPORT_CONTRACT.md)
 - [Mô hình dữ liệu](DATA_MODEL.md)
+- [Khai thác và migration legacy](LEGACY_MIGRATION.md)
+- [Init prompt chuyển task](INIT_PROMPT.md)
 
 ## Kỹ thuật và chất lượng
 

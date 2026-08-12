@@ -16,6 +16,8 @@ chuỗi.
 - Backend dự kiến: Java modular monolith + PostgreSQL.
 - Frontend dự kiến: Store PWA và Admin Web trong cùng monorepo.
 - Chưa có môi trường production hoặc dữ liệu thật trong repository.
+- UI/behavior legacy sẽ được khai thác read-only từ `tool-kph` trước khi xây lại
+  màn hình KPH; xem `docs/LEGACY_MIGRATION.md`.
 
 Xem [trạng thái hiện tại](docs/CURRENT_STATE.md) và
 [kế hoạch](docs/ROADMAP.md) trước khi bắt đầu công việc.

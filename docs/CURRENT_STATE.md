@@ -20,6 +20,11 @@ runtime, chưa có database, môi trường cloud hoặc dữ liệu production.
   barcode.
 - Dữ liệu giao dịch được cô lập theo cửa hàng.
 - Offline dùng IndexedDB + outbox + idempotency, triển khai sau MVP online.
+- Giao diện mới phải trích xuất và kế thừa có chủ đích UI DNA từ repository
+  `tool-kph`; không thiết kế lại từ trang trắng và không copy bundle minified.
+- Logic nghiệp vụ legacy phải được behavior-inventory và khóa bằng golden tests.
+- Hệ thống mới bổ sung login, role và store membership; tenant isolation là
+  trách nhiệm backend.
 
 ## Dữ liệu mẫu đã khảo sát
 
@@ -41,6 +46,8 @@ hai UPC, không có UPC nào ánh xạ tới nhiều SKU. File thật không đ�
 - Cửa sổ chỉnh sửa/duyệt phiếu của nhân viên và cửa hàng trưởng.
 - Mẫu Excel chuẩn để golden-test hệ thống mới.
 - Yêu cầu SSO/MFA và retention dữ liệu chính thức.
+- Policy cho store manager/employee sửa, duyệt, vô hiệu hóa phiếu.
+- Mức độ thay đổi visual/interaction nào được chấp nhận so với UI legacy.
 
 ## Rủi ro hiện tại
 
@@ -49,6 +56,8 @@ hai UPC, không có UPC nào ánh xạ tới nhiều SKU. File thật không đ�
 - Offline, ảnh và quyền chéo cửa hàng là các phần rủi ro cao nhất.
 - Dữ liệu master ban đầu có thể chứa mã dài/leading zero; importer phải đọc mọi
   identifier dạng chuỗi.
+- Nếu scaffold UI trước khi có UI/behavior inventory, dự án dễ mất các affordance
+  quen thuộc hoặc vô tình thay đổi nghiệp vụ.
 
 ## Blocker
 

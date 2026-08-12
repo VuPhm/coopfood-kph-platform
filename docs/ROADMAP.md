@@ -11,6 +11,7 @@ Roadmap là định hướng, không phải trạng thái. Trạng thái thật 
 ## F1 — Executable foundation
 
 - Java backend, PostgreSQL, Flyway, health, Testcontainers và CI.
+- Trích xuất UI DNA, behavior inventory và screen map từ legacy read-only.
 
 ## F2 — Catalog vertical slice
 
@@ -25,6 +26,7 @@ Roadmap là định hướng, không phải trạng thái. Trạng thái thật 
 - Tài khoản, vai trò, membership cửa hàng.
 - Session/cookie security.
 - Tenant-aware authorization và security tests.
+- Chuyển store identity/detected-by sang session + membership theo policy đã chốt.
 
 ## F4 — KPH online MVP
 
@@ -32,6 +34,7 @@ Roadmap là định hướng, không phải trạng thái. Trạng thái thật 
 - Tạo TPCN/TPTS, tối đa ba ảnh.
 - Snapshot catalog.
 - Luật ngày và Excel golden test.
+- Tái tạo giao diện từ UI DNA và kiểm tra behavior parity có chủ đích.
 
 ## F5 — Offline và đồng bộ
 

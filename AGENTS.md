@@ -19,6 +19,8 @@ roadmap; dừng và ghi rõ mâu thuẫn nếu không thể giải quyết an to
 - Store PWA và Admin Web là hai entry point nhưng dùng chung API contract.
 - Backend là nơi quyết định authorization và tính toàn vẹn dữ liệu.
 - PostgreSQL là nguồn dữ liệu trung tâm; IndexedDB chỉ là cache/outbox phía máy.
+- Repository `/Users/vup/Documents/tool-kph` là reference legacy read-only để
+  trích xuất UI DNA và business behavior; không chỉnh sửa từ project này.
 
 ## Hợp đồng không được thay đổi ngầm
 
@@ -34,6 +36,10 @@ roadmap; dừng và ghi rõ mâu thuẫn nếu không thể giải quyết an to
   nhiều barcode.
 - Lookup barcode trả `0 hoặc 1`, không trả danh sách để người dùng chọn.
 - Phiếu KPH phải giữ snapshot catalog tại thời điểm tạo.
+- UI mới phải giữ các interaction/affordance đã được chấp nhận trong UI DNA;
+  mọi khác biệt có tác động người dùng cần acceptance criteria.
+- Login/role/store membership mới không được làm thay đổi ngầm logic KPH/date/
+  image/Excel; store identity và detected-by chuyển sang session theo quyền.
 
 ## Quy tắc thay đổi
 

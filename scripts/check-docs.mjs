@@ -11,6 +11,8 @@ const requiredFiles = [
   "docs/CURRENT_STATE.md",
   "docs/NEXT.md",
   "docs/PROJECT_CHARTER.md",
+  "docs/LEGACY_MIGRATION.md",
+  "docs/INIT_PROMPT.md",
   "docs/ROADMAP.md",
   "docs/EVOLUTION_LOOP.md",
   "docs/ARCHITECTURE.md",

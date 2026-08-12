@@ -9,3 +9,4 @@ trong Git và ADR.
 ### Added
 
 - Khởi tạo repository, bộ tài liệu nền và mô hình vận hành tiến hóa.
+- Handoff packet, init prompt và contract trích xuất UI/business DNA từ legacy.

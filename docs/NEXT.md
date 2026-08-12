@@ -21,6 +21,8 @@ kiểm tra health endpoint và chạy test tự động trong CI.
 - Testcontainers smoke test.
 - CI build/test.
 - `.env.example`, không có secret thật.
+- Khởi tạo workstream legacy extraction: UI DNA, behavior inventory, screen map
+  và kế hoạch golden fixtures từ repo `tool-kph` ở chế độ read-only.
 
 ### Ngoài phạm vi
 
@@ -38,6 +40,9 @@ kiểm tra health endpoint và chạy test tự động trong CI.
 - Test kết nối PostgreSQL thật qua Testcontainers thành công.
 - CI chạy trên pull request.
 - Tài liệu setup có thể được một người khác thực hiện mà không hỏi tác giả.
+- Có inventory UI/behavior đủ để làm gate trước khi xây lại màn hình KPH.
+- Các khác biệt giữa login/store membership mới và local profile legacy được mô
+  tả rõ, chưa tự chọn policy sửa/duyệt/xóa.
 
 ### Bước ngay sau F1
 
