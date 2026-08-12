@@ -57,10 +57,11 @@ kiểm tra health endpoint và chạy test tự động trong CI.
 
 ### Vertical slice nhỏ kế tiếp được phép
 
-Scaffold backend tối thiểu theo ADR-0005 trong một thay đổi kế tiếp. Slice đó chỉ
-gồm Maven Wrapper, runtime skeleton package-by-feature, PostgreSQL/Flyway
-baseline, health/readiness và smoke test; không chọn UI framework, auth
-dependency, object storage hay catalog schema trước quyết định liên quan.
+Xác nhận F1 scaffold trên JDK 21 + Docker: `./backend/mvnw -f backend/pom.xml
+verify`, `docker compose up -d postgres` và health/readiness local. Nếu pass, cập
+nhật trạng thái/README rồi chỉ thêm CI validation/architecture test thật sự cần
+để đóng F1; không chọn UI framework, auth dependency, object storage hay catalog
+schema trước quyết định liên quan.
 
 ### Bước ngay sau F1
 

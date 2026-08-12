@@ -13,3 +13,5 @@ trong Git và ADR.
 - Baseline UI DNA, behavior inventory, screen map và kế hoạch golden fixtures từ
   legacy read-only; bổ sung gate rõ cho F1/F2 trước khi xây KPH UI.
 - Chốt Java 21, Spring Boot 4.1.0 và Maven Wrapper 3.9.16 cho F1 qua ADR-0005.
+- Scaffold F1: PostgreSQL Compose local, Flyway baseline, health/readiness,
+  Testcontainers smoke test và CI backend check.

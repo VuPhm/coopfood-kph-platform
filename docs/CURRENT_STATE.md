@@ -6,9 +6,10 @@ Cập nhật: 2026-08-12
 
 `Foundation — repository và hợp đồng dự án`
 
-Repository mới đã được tách khỏi ứng dụng GitHub Pages hiện tại. Runtime đã được
-chốt bằng ADR nhưng chưa scaffold; chưa có database, môi trường cloud hoặc dữ
-liệu production.
+Repository mới đã được tách khỏi ứng dụng GitHub Pages hiện tại. Runtime F1 đã
+được scaffold với Java 21/Spring Boot/Maven Wrapper, PostgreSQL Compose, Flyway
+baseline và Testcontainers smoke test; chưa có environment cloud hoặc dữ liệu
+production.
 
 Baseline legacy extraction F1 đã hoàn tất ở mức tài liệu từ nhánh
 `codex/deploy-single-pages`, commit
@@ -22,6 +23,8 @@ Baseline legacy extraction F1 đã hoàn tất ở mức tài liệu từ nhánh
 - Backend ưu tiên Java/Spring Boot, PostgreSQL và object storage private.
 - Backend runtime là Java 21, Spring Boot 4.1.0 và Maven Wrapper 3.9.16 theo
   ADR-0005; F1 sẽ dùng Spring MVC executable JAR.
+- F1 đã có local PostgreSQL-only Compose, Flyway `V1` không chứa domain schema,
+  Actuator health/readiness và CI backend check dùng JDK 21 + Testcontainers.
 - Store PWA và Admin Web là hai entry point trong cùng monorepo.
 - Catalog import có staging/validation/publish.
 - Một barcode active chỉ trả về một sản phẩm active; một SKU có thể có nhiều
@@ -90,6 +93,8 @@ hai UPC, không có UPC nào ánh xạ tới nhiều SKU. File thật không đ�
 ## Gate và blocker
 
 - Không có blocker để tiếp tục foundation/catalog slice không chạm KPH UI.
+- Môi trường agent hiện có JDK 17 và Docker daemon chưa chạy; build/test backend
+  phải xác nhận lại trên JDK 21 + Docker hoặc CI trước khi đánh dấu F1 hoàn tất.
 - KPH UI chính bị gate cho tới khi screenshot tổng hợp được duyệt, date/KPH/
   image/Excel golden fixtures thành test chạy được và các policy barcode not-found,
   quyền sửa/duyệt/vô hiệu hóa được chốt.

@@ -32,6 +32,28 @@ Xem [trạng thái hiện tại](docs/CURRENT_STATE.md) và
 4. Làm một vertical slice nhỏ, kèm test và cập nhật tài liệu liên quan.
 5. Chạy `./scripts/check-docs.sh` trước khi bàn giao.
 
+## Chạy foundation F1
+
+Cần JDK 21 và Docker/OrbStack đang chạy. Từ root repository:
+
+```bash
+cp .env.example .env
+docker compose up -d postgres
+./backend/mvnw -f backend/pom.xml spring-boot:run
+```
+
+Health: `http://localhost:8080/actuator/health`; readiness:
+`http://localhost:8080/actuator/health/readiness`. Kiểm tra backend gồm migration
+từ PostgreSQL trống qua Testcontainers:
+
+```bash
+./backend/mvnw -f backend/pom.xml verify
+```
+
+Xem [backend README](backend/README.md) để biết behavior khi Docker local chưa
+chạy và cách dừng dependency. `.env` chỉ dùng local, không đưa secret production
+vào file này.
+
 ## Bản đồ repository
 
 ```text

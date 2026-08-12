@@ -2,7 +2,21 @@
 
 ## Setup kỳ vọng
 
-Khi F1 hoàn tất, một checkout sạch phải có các lệnh chuẩn cho:
+F1 dùng Java 21, Spring Boot 4.1.0 và Maven Wrapper 3.9.16 theo ADR-0005. Một
+checkout sạch dùng Docker/OrbStack và JDK 21 có các lệnh chuẩn:
+
+```bash
+cp .env.example .env
+docker compose up -d postgres
+./backend/mvnw -f backend/pom.xml spring-boot:run
+./backend/mvnw -f backend/pom.xml verify
+```
+
+Lệnh `verify` phải khởi động PostgreSQL bằng Testcontainers ở local lẫn CI. Khi
+Docker chưa chạy, test phải báo lỗi môi trường thay vì bị bỏ qua; môi trường đó
+không đủ evidence để đóng acceptance test database.
+
+Các lệnh hoàn chỉnh khi F1 đóng sẽ bao gồm:
 
 - Khởi động dependency local.
 - Chạy backend.
@@ -10,7 +24,8 @@ Khi F1 hoàn tất, một checkout sạch phải có các lệnh chuẩn cho:
 - Chạy unit/integration/E2E.
 - Reset local database từ migration + synthetic seed.
 
-Các lệnh cụ thể sẽ được ghi vào README sau khi runtime ADR được chấp nhận.
+Store PWA/Admin Web, reset seed và E2E sẽ được document khi module tương ứng được
+scaffold; chúng chưa thuộc F1 slice hiện tại.
 
 ## Workflow hằng ngày
 
