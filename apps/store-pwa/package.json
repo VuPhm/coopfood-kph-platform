@@ -1,0 +1,14 @@
+{
+  "name": "@coopfood-kph/store-pwa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "node --experimental-strip-types src/presentation.test.mts",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@coopfood-kph/api-client": "file:../../packages/api-client"
+  }
+}

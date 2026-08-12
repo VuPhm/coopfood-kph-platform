@@ -4,7 +4,7 @@ Cập nhật: 2026-08-13
 
 ## Giai đoạn
 
-`F4 — KPH online MVP (gate-first) đang triển khai; F4-GATE-01 contract slice đầu tiên đã hoàn tất`
+`F4 — KPH online MVP đang triển khai; F4-KPH-01 online demo slice đã hoàn tất`
 
 Repository mới đã được tách khỏi ứng dụng GitHub Pages hiện tại. Runtime F1 đã
 được scaffold và xác nhận local với Java 21/Spring Boot/Maven Wrapper, PostgreSQL
@@ -166,7 +166,44 @@ phải đọc chúng thành string exact. File thật không được đưa vào
   `dd/mm/yyyy` đã được khóa bằng test; fixtures đặt trong backend test resources
   và có trace tới behavior inventory. Ma trận screenshot tổng hợp đã được chuẩn
   bị tại `docs/legacy/SCREENSHOT_ACCEPTANCE_MATRIX.md`; tất cả scenario còn
-  `pending-product-review` vì Store PWA runtime chưa được mở trước gate.
-- KPH UI chính bị gate cho tới khi screenshot tổng hợp được duyệt, date/KPH/
-  image/Excel golden fixtures thành test chạy được. Feature nào cần cửa sổ sửa/
-  duyệt hoặc override khẩn cấp vẫn bị gate tới khi policy đó được chốt.
+  `pending-product-review` dù Store PWA runtime demo đã được mở.
+- Screenshot product review vẫn pending; các feature cần cửa sổ sửa/duyệt hoặc
+  override khẩn cấp vẫn bị gate tới khi policy đó được chốt. Online demo UI đã
+  được mở theo ADR-0010 với phạm vi create/list rõ ràng.
+
+## F4-KPH-01 online demo slice đã hoàn tất
+
+- Migration `V5` tạo `kph_records` và `kph_photos`; record thuộc store, giữ actor,
+  business date, quantity/unit, condition/resolution, lookup status và snapshot
+  catalog tại thời điểm tạo. Không có hard delete hoặc cross-store query trong
+  slice này.
+- Backend có `GET/POST /api/stores/{storeId}/kph` và endpoint đọc stamped photo
+  private. Store scope lấy từ URL nhưng luôn đối chiếu membership active trong
+  session; actor và store name/code không nhận từ payload client.
+- Barcode found được resolve lại ở backend và snapshot SKU/tên/NCC; barcode
+  không tìm thấy giữ `NOT_FOUND`, cho phép manual name/SKU/NCC và không gán product
+  reference. `STORE_MANAGER` không được bypass membership.
+- Local private media adapter nhận JPEG/PNG, tạo original + stamped JPEG, resize
+  không upscale trong envelope `1280×720`, lưu checksum/key trong PostgreSQL và
+  phục vụ ảnh với `private, no-store`. Production object storage chưa được chọn.
+- Store PWA đã có login/session, store context, form hai loại phiếu (nhãn UI:
+  **Thực phẩm khô & khác** / **Thực phẩm tươi sống**; enum hợp đồng vẫn là
+  `TPCN`/`TPTS`), conditional `Khác`, barcode lookup, 1–3 ảnh, responsive
+  history và reload đọc lại dữ liệu backend. UI online tái hiện workspace legacy
+  có chủ đích: hai entry rõ loại, tab/count/selection theo loại, table desktop/
+  card mobile, modal sectioned, trigger lịch riêng, preview/lightbox ảnh, focus
+  trap/restore và Escape nhất quán. Synthetic seed bật bằng `KPH_DEMO_SEED=true`.
+- Selection hiện là affordance review danh sách; export và vô hiệu hóa vẫn bị
+  disabled minh bạch vì chưa có workflow/backend contract trong slice online.
+  Không mô phỏng hard delete hoặc export client-only để tạo parity giả.
+- Evidence: `KphOnlineHttpTests` pass 3 test trên PostgreSQL Testcontainers;
+  manual browser smoke pass login → lookup → form matrix → JPEG upload → save →
+  stamped private photo/list. F4-KPH-02 bổ sung Store PWA presentation test
+  (label enum-safe, `dd/mm/yyyy` và business timezone), type-check/static build,
+  và visual smoke synthetic desktop `1440×900` / mobile `390×844` cho workspace,
+  tab selection, modal, date trigger và Escape; console không có error. Product
+  screenshot review vẫn `pending-product-review`. `npm run test:store`,
+  `npm run check:store` và `npm run build:store` pass.
+- ADR-0010 ghi rõ demo slice không đồng nghĩa screenshot product review đã
+  approved. Offline sync, camera scanner thật, Excel export và
+  approval/invalidation vẫn là phần tiếp theo.

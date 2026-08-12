@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#006633" />
+    <title>Phiếu hàng không phù hợp · Co.op Food</title>
+  </head>
+  <body>
+    <main id="app" class="app-shell">
+      <section id="login-section" class="login-shell">
+        <p class="eyebrow">Co.op Food</p>
+        <h1>Phiếu theo dõi hàng không phù hợp</h1>
+        <p class="muted">Đăng nhập để làm việc đúng cửa hàng được cấp quyền.</p>
+        <form id="login-form" class="panel compact-panel">
+          <label for="username">Tên đăng nhập</label>
+          <input id="username" type="text" autocomplete="username" value="demo-manager" required />
+          <label for="password">Mật khẩu</label>
+          <input id="password" type="password" autocomplete="current-password" value="demo-password-123" required />
+          <button id="login-button" class="button primary" type="submit">Đăng nhập</button>
+          <p id="login-status" class="status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <div id="workspace" class="hidden">
+        <header class="brand-bar">
+          <div class="brand-lockup">
+            <p class="brand-mark">Co.op Food</p>
+            <p class="brand-subtitle">Phiếu theo dõi hàng không phù hợp</p>
+          </div>
+          <div class="session-actions">
+            <span id="business-date" class="business-date" aria-label="Ngày nghiệp vụ"></span>
+            <span id="user-label"></span>
+            <button id="logout-button" class="button ghost" type="button">Đăng xuất</button>
+          </div>
+        </header>
+
+        <section class="workspace-heading" aria-labelledby="workspace-title">
+          <div class="workspace-title">
+            <p class="eyebrow">Không gian làm việc</p>
+            <h1 id="workspace-title">Phiếu theo dõi hàng không phù hợp</h1>
+          </div>
+          <div class="store-context" aria-label="Cửa hàng từ session">
+            <span class="store-context__label">Cửa hàng</span>
+            <strong id="store-label"></strong>
+            <span id="store-role" class="muted"></span>
+          </div>
+          <div class="create-actions" aria-label="Tạo phiếu mới">
+            <button id="create-tpcn" class="button primary create-button" type="button"><span aria-hidden="true">＋</span> Thực phẩm khô &amp; khác</button>
+            <button id="create-tpts" class="button secondary create-button" type="button"><span aria-hidden="true">＋</span> Thực phẩm tươi sống</button>
+          </div>
+        </section>
+
+        <section class="panel history-panel" aria-labelledby="history-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Lịch sử cửa hàng</p>
+              <h2 id="history-title">Phiếu đã tạo <span id="record-count" class="inline-count">0</span></h2>
+            </div>
+            <p id="workspace-status" class="status" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="type-tabs" role="tablist" aria-label="Loại phiếu">
+            <button id="type-tpcn" class="type-tab active" type="button" role="tab" aria-selected="true"><span>Thực phẩm khô &amp; khác</span><strong id="count-tpcn">0</strong></button>
+            <button id="type-tpts" class="type-tab" type="button" role="tab" aria-selected="false"><span>Thực phẩm tươi sống</span><strong id="count-tpts">0</strong></button>
+          </div>
+
+          <div class="history-tools">
+            <label class="select-all"><input id="select-all" type="checkbox" /> Chọn tất cả trong tab này</label>
+            <span id="selected-count" class="selected-count">0 phiếu được chọn</span>
+            <div class="history-tool-actions">
+              <button id="export-kph" class="button secondary compact-button" type="button" disabled>Xuất Excel</button>
+              <button id="invalidate-kph" class="button danger compact-button" type="button" disabled>Vô hiệu hóa</button>
+            </div>
+          </div>
+          <p id="history-action-note" class="tool-note">Xuất Excel và vô hiệu hóa sẽ được mở sau khi workflow MVP có contract backend; selection hiện chỉ hỗ trợ review danh sách.</p>
+
+          <div id="empty-state" class="empty-state">Chưa có phiếu KPH trong loại này tại cửa hàng này.</div>
+          <div class="record-table-wrap">
+            <table class="record-table" aria-label="Danh sách phiếu KPH">
+              <thead><tr><th scope="col"><span class="sr-only">Chọn</span></th><th scope="col">Ngày phát hiện</th><th scope="col">SKU / hàng hóa</th><th scope="col">NCC</th><th scope="col">Số lượng</th><th scope="col">Tình trạng</th><th scope="col">Biện pháp</th><th scope="col">Ảnh</th></tr></thead>
+              <tbody id="record-table-body"></tbody>
+            </table>
+          </div>
+          <div id="record-list" class="record-list" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <div id="modal-backdrop" class="modal-backdrop hidden">
+        <section id="kph-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <div class="modal-header">
+            <div><p class="eyebrow">Tạo phiếu</p><h2 id="modal-title"></h2><p id="modal-subtitle" class="muted small"></p></div>
+            <button id="close-modal" class="icon-button" type="button" aria-label="Đóng">×</button>
+          </div>
+          <form id="kph-form" class="modal-body">
+            <section class="form-section">
+              <div class="section-label"><span>1</span><h3>Thông tin phát hiện</h3></div>
+              <label for="barcode">Barcode / UPC</label>
+              <div class="inline-field"><input id="barcode" type="text" inputmode="numeric" placeholder="Quét hoặc nhập barcode" /><button id="lookup-button" class="button secondary" type="button">Tra barcode</button></div>
+              <p id="lookup-status" class="status" role="status" aria-live="polite"></p>
+              <div id="catalog-card" class="catalog-card hidden"></div>
+              <div id="manual-fields" class="manual-fields hidden">
+                <p class="manual-fields__intro">Không tìm thấy catalog. Bạn có thể nhập tay; phiếu sẽ giữ trạng thái <code>NOT_FOUND</code>.</p>
+                <label for="manual-product-name">Tên hàng hóa (nhập tay)</label><input id="manual-product-name" type="text" maxlength="200" />
+                <label for="manual-sku">SKU (tùy chọn)</label><input id="manual-sku" type="text" maxlength="50" />
+                <label for="manual-supplier">NCC (tùy chọn)</label><input id="manual-supplier" type="text" maxlength="150" />
+              </div>
+            </section>
+
+            <section class="form-section"><div class="section-label"><span>2</span><h3>Số lượng &amp; đơn vị</h3></div>
+              <div class="form-grid">
+                <div><label for="detected-date">Ngày phát hiện</label><div class="date-field"><input id="detected-date" type="text" inputmode="numeric" placeholder="dd/mm/yyyy" required /><button id="date-picker-button" class="date-button" type="button" aria-label="Chọn ngày">▣</button></div><div id="date-picker-popover" class="date-picker-popover hidden"><label for="date-picker-native">Chọn ngày</label><input id="date-picker-native" type="date" /></div></div>
+                <div><label for="quantity">Số lượng</label><input id="quantity" type="number" min="0.001" step="0.001" value="1" required /></div>
+                <div><label for="unit">Đơn vị</label><select id="unit"><option value="EA">EA</option><option value="kg">kg</option></select></div>
+              </div>
+            </section>
+
+            <section class="form-section"><div class="section-label"><span>3</span><h3>Tình trạng</h3></div><div id="condition-options" class="choice-grid"></div><input id="condition-detail" class="conditional-input hidden" type="text" maxlength="255" placeholder="Mô tả tình trạng (tùy chọn)" /></section>
+            <section class="form-section"><div class="section-label"><span>4</span><h3>Biện pháp</h3></div><div id="resolution-options" class="choice-grid"></div><input id="resolution-detail" class="conditional-input hidden" type="text" maxlength="255" placeholder="Mô tả biện pháp (tùy chọn)" /></section>
+            <section class="form-section"><div class="section-label"><span>5</span><h3>Ảnh minh chứng</h3></div><label class="upload-box" for="photos"><span><strong>Chụp ảnh hoặc chọn từ thư viện</strong><small>JPEG/PNG · tối đa 3 ảnh</small></span><span class="upload-box__action">Chọn ảnh</span></label><input id="photos" class="sr-only" type="file" accept="image/jpeg,image/png" capture="environment" multiple required /><div id="photo-preview" class="photo-preview"></div></section>
+            <section class="form-section"><label for="note">Ghi chú (tùy chọn)</label><textarea id="note" rows="2" maxlength="255"></textarea></section>
+            <p id="form-status" class="status" role="status" aria-live="polite"></p>
+            <div class="modal-footer"><button id="cancel-modal" class="button secondary" type="button">Hủy</button><button id="save-button" class="button primary" type="submit">Lưu phiếu</button></div>
+          </form>
+        </section>
+      </div>
+
+      <div id="image-backdrop" class="image-backdrop hidden" role="dialog" aria-modal="true" aria-label="Xem ảnh minh chứng"><button id="close-image" class="image-close" type="button" aria-label="Đóng ảnh">×</button><img id="image-viewer" alt="Ảnh minh chứng phóng to" /></div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

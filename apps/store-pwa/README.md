@@ -3,7 +3,11 @@
 Entry point cho nhân viên và cửa hàng trưởng: quét barcode, lập KPH, xem trạng
 thái đồng bộ và xuất dữ liệu được phép.
 
-Chưa scaffold runtime. Xem `docs/NEXT.md` và ADR trước khi thêm framework.
+F4-KPH-01 đã scaffold runtime online tối thiểu cho demo: đăng nhập, store
+context từ session, tạo/list **Thực phẩm khô & khác** (`TPCN`) và **Thực phẩm
+tươi sống** (`TPTS`), barcode lookup và upload 1–3 ảnh. `TPCN`/`TPTS` vẫn là
+enum hợp đồng API/database, không phải nhãn hiển thị cho người dùng. Offline
+sync, approval/invalidation và export Excel vẫn để milestone sau.
 
 Ranh giới chính:
 

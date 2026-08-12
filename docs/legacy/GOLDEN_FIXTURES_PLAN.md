@@ -4,8 +4,9 @@
 
 Kế hoạch này chuyển các behavior đã inventory thành bằng chứng chạy lặp lại,
 không sao chép bundle legacy. Hiện trạng: **đã có executable contract fixtures
-cho date/KPH/image/Excel; chưa duyệt golden file hoặc screenshot baseline**. Vì
-vậy golden-test gate trước KPH UI vẫn đang mở.
+cho date/KPH/image/Excel; chưa duyệt golden file hoặc screenshot baseline**.
+Runtime demo online đã được mở theo ADR-0010 để tạo evidence; screenshot/product
+gate vẫn đang mở trước pilot.
 
 Fixture phải tổng hợp hoặc ẩn danh; không dùng workbook, ảnh, tên nhân viên, mã
 cửa hàng hoặc catalog production. Không commit secret/password thực.
@@ -244,7 +245,7 @@ phép anti-alias tolerance nhỏ; layout/color/text difference ngoài tolerance 
 | F1 | Review inventory và plan; chốt nơi lưu fixture + test runner sau ADR runtime | Tech owner + nghiệp vụ |
 | F2 | Tạo catalog/import/lookup fixtures và contract tests `0/1` | Catalog owner/nghiệp vụ |
 | F3 | Thêm identity/tenant synthetic fixtures và security matrix | Security/tech owner |
-| Trước F4 UI | Duyệt date/KPH/media/Excel fixture chứa các policy đã chốt; chỉ còn time window/override nếu feature đó được implement | Product/nghiệp vụ |
+| Trước F4 pilot | Duyệt date/KPH/media/Excel fixture chứa các policy đã chốt; screenshot review và intentional deviation phải có owner | Product/nghiệp vụ |
 | F4 | Chạy date/KPH/image/Excel golden; duyệt screenshot baseline | Product/nghiệp vụ + tech owner |
 | F5 | Thêm offline/retry/idempotency/device scenarios | Pilot owner |
 

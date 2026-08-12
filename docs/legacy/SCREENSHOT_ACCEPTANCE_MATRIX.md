@@ -29,7 +29,7 @@ phải ghi viewport, browser/runtime, seed synthetic, commit và trạng thái
 
 | ID | Viewport | State cần chụp | Trace | Expected evidence | Status |
 |---|---:|---|---|---|---|
-| SS-D-001 | 1440×900 | Workspace rỗng | KPH-01, ID-05, UI-01 | Brand, store từ session, hai entry TPCN/TPTS, empty state rõ scope | pending-product-review |
+| SS-D-001 | 1440×900 | Workspace rỗng | KPH-01, ID-05, UI-01 | Brand, store từ session, hai entry **Thực phẩm khô & khác** / **Thực phẩm tươi sống** (enum `TPCN`/`TPTS` không hiển thị), empty state rõ scope | pending-product-review |
 | SS-D-002 | 1440×900 | TPCN history có selection | UI-01–03, XLSX-01 | Tab/count, table desktop, selection, export/invalidate affordance | pending-product-review |
 | SS-D-003 | 390×844 | TPTS card list | KPH-03, UI-01–02 | Mobile card, choice/type context, thao tác không tràn safe area | pending-product-review |
 | SS-D-004 | 390×844 | Create TPCN đầu modal | KPH-02, KPH-04, KPH-08 | Default date/quantity/unit/options, modal header/footer | pending-product-review |
