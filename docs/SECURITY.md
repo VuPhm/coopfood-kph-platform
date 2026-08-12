@@ -14,6 +14,10 @@ riêng chưa chốt và không được tự suy diễn.
 
 ## Nguyên tắc
 
+Provisioning identity/store là boundary riêng: chỉ `CHAIN_ADMIN` được tạo, cập
+nhật hoặc vô hiệu hóa user, store, global role và membership. `CATALOG_ADMIN` chỉ
+được dùng catalog; không có public registration hay quyền KPH ngầm.
+
 - Authorization ở backend cho mọi request.
 - Deny by default.
 - Store scope lấy từ membership/session và kiểm tra với resource.

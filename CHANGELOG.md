@@ -41,3 +41,8 @@ trong Git và ADR.
 - F3-ID-01: thêm migration identity/store membership, Spring Security session và
   CSRF, login/logout, role guard, tenant-aware store API, security tests, OpenAPI
   client và Admin Web login gate; chưa có public registration hoặc SSO/MFA.
+- F3-ID-02: thêm provisioning contract cho `CHAIN_ADMIN` với user/store/global
+  role/membership, deactivate thay hard delete, BCrypt password policy, CSRF/role
+  tests, append-only audit metadata đã lọc, migration V4 và generated client;
+  chưa mở public registration, invitation, SSO/MFA hoặc quyền KPH cho
+  `CHAIN_ADMIN`.

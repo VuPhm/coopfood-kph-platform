@@ -1,11 +1,14 @@
 package vn.coopfood.kph.platform.identity;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -66,6 +69,7 @@ class IdentitySecurityHttpTests {
 
 	@BeforeEach
 	void cleanIdentity() {
+		jdbcTemplate.update("DELETE FROM audit_events");
 		jdbcTemplate.update("DELETE FROM store_memberships");
 		jdbcTemplate.update("DELETE FROM user_roles");
 		jdbcTemplate.update("DELETE FROM app_users");
@@ -123,6 +127,101 @@ class IdentitySecurityHttpTests {
 		LoginState chainAdmin = login("chain-admin", "mat-khau");
 		mockMvc.perform(post("/api/admin/catalog/imports/preview").session(chainAdmin.session()))
 			.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void chainAdminCanProvisionIdentityAndWritesSafeAudit() throws Exception {
+		UUID chainAdminId = UUID.randomUUID();
+		insertUser(chainAdminId, "chain-admin", "mat-khau-dai-cho-test", "Quản trị chuỗi");
+		insertGlobalRole(chainAdminId, "CHAIN_ADMIN");
+		LoginState admin = login("chain-admin", "mat-khau-dai-cho-test");
+
+		MvcResult storeResult = mockMvc.perform(post("/api/admin/stores")
+				.session(admin.session()).cookie(admin.csrfCookie()).header("X-XSRF-TOKEN", admin.csrfToken())
+				.contentType(APPLICATION_JSON).content("{\"storeCode\":\"A-001\",\"storeName\":\"Cửa hàng A\"}"))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.active").value(true)).andReturn();
+		UUID storeId = UUID.fromString(objectMapper.readTree(storeResult.getResponse().getContentAsString()).get("id").asText());
+
+		MvcResult userResult = mockMvc.perform(post("/api/admin/identity/users")
+				.session(admin.session()).cookie(admin.csrfCookie()).header("X-XSRF-TOKEN", admin.csrfToken())
+				.contentType(APPLICATION_JSON)
+				.content("{\"username\":\"employee-a\",\"password\":\"mat-khau-dai-cho-user\","
+						+ "\"displayName\":\"Nhân viên A\",\"roles\":[\"CATALOG_ADMIN\"]}"))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.roles[0]").value("CATALOG_ADMIN"))
+			.andExpect(jsonPath("$.password").doesNotExist()).andReturn();
+		UUID userId = UUID.fromString(objectMapper.readTree(userResult.getResponse().getContentAsString()).get("id").asText());
+
+		mockMvc.perform(put("/api/admin/stores/{storeId}/memberships/{userId}", storeId, userId)
+				.session(admin.session()).cookie(admin.csrfCookie()).header("X-XSRF-TOKEN", admin.csrfToken())
+				.contentType(APPLICATION_JSON).content("{\"role\":\"STORE_MANAGER\"}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.role").value("STORE_MANAGER"))
+			.andExpect(jsonPath("$.active").value(true));
+
+		mockMvc.perform(get("/api/admin/stores/{storeId}/memberships", storeId).session(admin.session()))
+			.andExpect(status().isOk()).andExpect(jsonPath("$[0].username").value("employee-a"));
+		assertEquals(3, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM audit_events", Integer.class));
+		assertEquals(0, jdbcTemplate.queryForObject(
+			"SELECT COUNT(*) FROM audit_events WHERE metadata::text ILIKE '%password%' OR metadata::text ILIKE '%session%'",
+			Integer.class));
+	}
+
+	@Test
+	void catalogAdminCannotUseProvisioningBoundary() throws Exception {
+		UUID catalogAdminId = UUID.randomUUID();
+		insertUser(catalogAdminId, "catalog-admin", "mat-khau-dai-cho-admin", "Catalog admin");
+		insertGlobalRole(catalogAdminId, "CATALOG_ADMIN");
+		LoginState admin = login("catalog-admin", "mat-khau-dai-cho-admin");
+
+		mockMvc.perform(get("/api/admin/identity/users").session(admin.session()))
+			.andExpect(status().isForbidden());
+		mockMvc.perform(post("/api/admin/stores").session(admin.session()).cookie(admin.csrfCookie())
+				.header("X-XSRF-TOKEN", admin.csrfToken()).contentType(APPLICATION_JSON)
+				.content("{\"storeCode\":\"A-001\",\"storeName\":\"Cửa hàng A\"}"))
+			.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void activeMembershipCannotTargetInactiveUser() throws Exception {
+		UUID chainAdminId = UUID.randomUUID();
+		insertUser(chainAdminId, "chain-admin", "mat-khau-dai-cho-test", "Quản trị chuỗi");
+		insertGlobalRole(chainAdminId, "CHAIN_ADMIN");
+		UUID storeId = insertStore("A-001", "Cửa hàng A");
+		UUID userId = UUID.randomUUID();
+		insertUser(userId, "employee", "mat-khau-dai-cho-user", "Nhân viên");
+		LoginState admin = login("chain-admin", "mat-khau-dai-cho-test");
+
+		mockMvc.perform(patch("/api/admin/identity/users/{userId}", userId)
+				.session(admin.session()).cookie(admin.csrfCookie()).header("X-XSRF-TOKEN", admin.csrfToken())
+				.contentType(APPLICATION_JSON).content("{\"active\":false}"))
+			.andExpect(status().isOk()).andExpect(jsonPath("$.active").value(false));
+
+		mockMvc.perform(put("/api/admin/stores/{storeId}/memberships/{userId}", storeId, userId)
+				.session(admin.session()).cookie(admin.csrfCookie()).header("X-XSRF-TOKEN", admin.csrfToken())
+				.contentType(APPLICATION_JSON).content("{\"role\":\"EMPLOYEE\",\"active\":true}"))
+			.andExpect(status().isUnprocessableEntity())
+			.andExpect(jsonPath("$.code").value("MEMBERSHIP_TARGET_INACTIVE"));
+	}
+
+	@Test
+	void deactivatingUserInvalidatesExistingSessionOnNextRequest() throws Exception {
+		UUID chainAdminId = UUID.randomUUID();
+		insertUser(chainAdminId, "chain-admin", "mat-khau-dai-cho-test", "Quản trị chuỗi");
+		insertGlobalRole(chainAdminId, "CHAIN_ADMIN");
+		UUID userId = UUID.randomUUID();
+		insertUser(userId, "employee", "mat-khau-dai-cho-user", "Nhân viên");
+		LoginState admin = login("chain-admin", "mat-khau-dai-cho-test");
+		LoginState employee = login("employee", "mat-khau-dai-cho-user");
+
+		mockMvc.perform(patch("/api/admin/identity/users/{userId}", userId)
+				.session(admin.session()).cookie(admin.csrfCookie()).header("X-XSRF-TOKEN", admin.csrfToken())
+				.contentType(APPLICATION_JSON).content("{\"active\":false}"))
+			.andExpect(status().isOk());
+
+		mockMvc.perform(get("/api/auth/me").session(employee.session()))
+			.andExpect(status().isUnauthorized());
 	}
 
 	@Test
@@ -233,8 +332,8 @@ class IdentitySecurityHttpTests {
 
 	private void insertMembership(UUID userId, UUID storeId, String role) {
 		jdbcTemplate.update(
-			"INSERT INTO store_memberships (user_id, store_id, role, created_at) VALUES (?, ?, ?, ?)",
-			userId, storeId, role, Timestamp.from(Instant.now()));
+			"INSERT INTO store_memberships (user_id, store_id, role, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
+			userId, storeId, role, Timestamp.from(Instant.now()), Timestamp.from(Instant.now()));
 	}
 
 	private record LoginState(MockHttpSession session, String csrfToken, Cookie csrfCookie) {

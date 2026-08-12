@@ -3,28 +3,31 @@
 Chỉ duy trì một milestone đang hoạt động. Khi milestone hoàn tất, chuyển kết quả
 sang `CURRENT_STATE.md`, cập nhật roadmap rồi thay nội dung file này.
 
-## Milestone F3 — Identity và store isolation
+## Milestone F4 — KPH online MVP (gate-first)
 
 ### Mục tiêu
 
-Xây nền tảng tài khoản, phiên đăng nhập, role và store membership để mọi request
-KPH/catalog về sau được backend xác định đúng danh tính và cửa hàng, không có
-đường truy cập chéo tenant.
+Đóng executable golden/acceptance gate trước khi dựng KPH UI chính; sau đó mới
+triển khai vertical slice KPH online với store identity từ session, snapshot
+catalog và các contract ngày/ảnh/Excel đã được khóa.
 
-### Đã hoàn tất trong milestone
+### Đã hoàn tất trong milestone trước
 
 - F2 Catalog đã hoàn tất. Kết quả và evidence được chuyển vào
   `docs/CURRENT_STATE.md`; không còn task catalog mở trong milestone hiện tại.
 - F3-ID-01: migration identity/store membership, Spring Security session/CSRF,
   login/logout, role guard, store contract, revoke refresh và security matrix đã
   pass; OpenAPI/generated client và Admin Web login gate đã đồng bộ.
+- F3-ID-02: provisioning user/store/global role/membership, audit-safe validation,
+  active lifecycle và authorization boundary `CHAIN_ADMIN` đã pass; xem
+  `docs/CURRENT_STATE.md` và ADR-0009.
 
 ### Task cộng tác kế tiếp
 
-**F3-ID-02 — user/store provisioning contract.** Chốt boundary quản trị để tạo,
-  vô hiệu hóa và cập nhật user, store, global role và membership; thêm audit-safe
-  validation và test matrix cho các thay đổi quyền. Chưa mở public registration,
-  SSO/MFA hoặc nối mutation KPH trước khi policy provisioning được khóa.
+**F4-GATE-01 — executable golden fixture gate.** Chuyển kế hoạch fixture hiện có
+  thành test chạy được cho business date/KPH state/image metadata/Excel structure
+  và chuẩn bị screenshot tổng hợp để duyệt. Chưa dựng màn hình KPH chính hoặc
+  nối mutation KPH nếu gate chưa đạt.
 
 Không mở rộng sang KPH UI, ảnh, offline sync hoặc production infrastructure trong
 task này. `STORE_MANAGER` đúng membership vẫn là authority tạm thời duy nhất cho
@@ -32,18 +35,12 @@ các thao tác KPH theo ADR-0006; `CHAIN_ADMIN` không có bypass ngầm.
 
 ### Phạm vi
 
-- Migration và module `identity`/`stores` theo package-by-feature.
-- User, role, store và membership với identifier bất biến, trạng thái active và
-  constraint membership không trùng.
-- Session cookie an toàn, logout và boundary xác thực ở HTTP.
-- Authorization decision thuần cho membership hiện tại; không tin store identity
-  từ client khi xử lý dữ liệu tenant.
-- Security matrix tối thiểu cho user × role × store × action, gồm request thiếu
-  membership và cross-store access.
+- Golden fixture tổng hợp/ẩn danh và test contract thuần cho date/KPH/image/Excel.
+- Acceptance evidence cho các interaction/affordance cần giữ từ UI DNA.
+- Chỉ sau khi gate pass mới mở migration/backend KPH slice đầu tiên.
 
 ### Ngoài phạm vi
 
-- KPH UI, ngày/hạn lùi, ảnh và Excel output nghiệp vụ.
 - Offline sync và production infrastructure.
 - SSO/MFA và policy retention chính thức; nếu cần sẽ tạo ADR riêng.
 
@@ -63,4 +60,4 @@ các thao tác KPH theo ADR-0006; `CHAIN_ADMIN` không có bypass ngầm.
 - Store identity được quyết định từ session và membership ở backend, không từ
   payload client.
 - `STORE_MANAGER` đúng membership là role KPH authority tạm thời duy nhất.
-- SSO/MFA chưa được suy diễn; cần ADR trước khi mở rộng auth policy.
+- Không dựng KPH UI chính trước khi screenshot/golden gate được duyệt.

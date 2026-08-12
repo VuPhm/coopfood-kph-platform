@@ -17,6 +17,7 @@ Trạng thái: `Proposed`, `Accepted`, `Rejected`, `Superseded`.
 | [0006](0006-kph-mvp-operating-policies.md) | Accepted | Fallback barcode, ngày, KPH authority, media và Excel MVP |
 | [0007](0007-frontend-tooling-and-api-client.md) | Accepted | Vite/TypeScript và generated API client dùng chung |
 | [0008](0008-identity-session-and-store-membership.md) | Accepted | Identity, session và store membership cho F3 |
+| [0009](0009-identity-provisioning-boundary.md) | Accepted | Boundary provisioning user, store và membership |
 
 Không sửa lịch sử của ADR đã accepted để thay đổi quyết định; tạo ADR mới và
 đánh dấu ADR cũ `Superseded`.

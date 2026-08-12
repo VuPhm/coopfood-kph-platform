@@ -79,7 +79,8 @@ public class IdentitySecurityConfiguration {
 				.requestMatchers("/actuator/**", "/api/auth/login").permitAll()
 				.requestMatchers("/api/auth/logout", "/api/auth/me", "/api/stores/**", "/api/catalog/**")
 					.authenticated()
-				.requestMatchers("/api/admin/**").hasRole("CATALOG_ADMIN")
+				.requestMatchers("/api/admin/catalog/**").hasRole("CATALOG_ADMIN")
+				.requestMatchers("/api/admin/identity/**", "/api/admin/stores/**").hasRole("CHAIN_ADMIN")
 				.anyRequest().denyAll())
 			.exceptionHandling(exception -> exception
 				.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
