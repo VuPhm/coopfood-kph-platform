@@ -6,8 +6,9 @@ Cập nhật: 2026-08-12
 
 `Foundation — repository và hợp đồng dự án`
 
-Repository mới đã được tách khỏi ứng dụng GitHub Pages hiện tại. Chưa scaffold
-runtime, chưa có database, môi trường cloud hoặc dữ liệu production.
+Repository mới đã được tách khỏi ứng dụng GitHub Pages hiện tại. Runtime đã được
+chốt bằng ADR nhưng chưa scaffold; chưa có database, môi trường cloud hoặc dữ
+liệu production.
 
 Baseline legacy extraction F1 đã hoàn tất ở mức tài liệu từ nhánh
 `codex/deploy-single-pages`, commit
@@ -19,6 +20,8 @@ Baseline legacy extraction F1 đã hoàn tất ở mức tài liệu từ nhánh
 - Hệ thống mới phát triển ở repository độc lập.
 - Hình thái triển khai đầu tiên là modular monolith.
 - Backend ưu tiên Java/Spring Boot, PostgreSQL và object storage private.
+- Backend runtime là Java 21, Spring Boot 4.1.0 và Maven Wrapper 3.9.16 theo
+  ADR-0005; F1 sẽ dùng Spring MVC executable JAR.
 - Store PWA và Admin Web là hai entry point trong cùng monorepo.
 - Catalog import có staging/validation/publish.
 - Một barcode active chỉ trả về một sản phẩm active; một SKU có thể có nhiều
@@ -55,7 +58,6 @@ hai UPC, không có UPC nào ánh xạ tới nhiều SKU. File thật không đ�
 
 ## Chưa chốt
 
-- Phiên bản Java/Spring Boot cụ thể tại lúc scaffold.
 - Nhà cung cấp hosting/PostgreSQL/object storage.
 - Chính sách cho barcode không tìm thấy: chặn hay cho nhập thủ công có cờ.
 - Quy tắc chọn NCC chính khi một SKU có nhiều NCC trong tương lai.

@@ -12,7 +12,7 @@ kiểm tra health endpoint và chạy test tự động trong CI.
 
 ### Phạm vi
 
-- Chốt ADR runtime Java/Spring Boot và build tool.
+- Áp dụng ADR-0005: Java 21, Spring Boot 4.1.0 và Maven Wrapper 3.9.16.
 - Scaffold backend theo package-by-feature.
 - Docker Compose chỉ cho PostgreSQL và object storage local nếu thật sự cần ở
   slice đầu.
@@ -57,11 +57,10 @@ kiểm tra health endpoint và chạy test tự động trong CI.
 
 ### Vertical slice nhỏ kế tiếp được phép
 
-Viết ADR chốt Java/Spring Boot version và build tool dựa trên yêu cầu F1, rồi mới
-scaffold backend tối thiểu theo ADR trong một thay đổi kế tiếp. Slice đó chỉ gồm
-runtime skeleton, PostgreSQL/Flyway baseline, health và smoke test; không chọn UI
-framework, auth dependency, object storage hay catalog schema trước quyết định
-liên quan.
+Scaffold backend tối thiểu theo ADR-0005 trong một thay đổi kế tiếp. Slice đó chỉ
+gồm Maven Wrapper, runtime skeleton package-by-feature, PostgreSQL/Flyway
+baseline, health/readiness và smoke test; không chọn UI framework, auth
+dependency, object storage hay catalog schema trước quyết định liên quan.
 
 ### Bước ngay sau F1
 

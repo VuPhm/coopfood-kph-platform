@@ -13,7 +13,8 @@ chuỗi.
 - Giai đoạn: `Foundation / chưa scaffold runtime`.
 - Mục tiêu gần nhất: F1 executable foundation; F2 tiếp theo là import catalog →
   publish → lookup barcode trả đúng `0 hoặc 1` sản phẩm.
-- Backend dự kiến: Java modular monolith + PostgreSQL.
+- Backend runtime: Java 21, Spring Boot 4.1.0, Maven Wrapper 3.9.16; modular
+  monolith + PostgreSQL.
 - Frontend dự kiến: Store PWA và Admin Web trong cùng monorepo.
 - Chưa có môi trường production hoặc dữ liệu thật trong repository.
 - Baseline UI/behavior legacy đã được khai thác read-only từ `tool-kph`; fixture
