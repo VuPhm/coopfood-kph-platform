@@ -18,3 +18,5 @@ trong Git và ADR.
 - Chốt policy MVP qua ADR-0006: barcode not-found retry/manual, HSD khác NSX,
   nội dung Khác optional, CHT authority KPH, original/stamped media và
   provenance Excel/logo legacy.
+- Khảo sát read-only file input catalog 12.08; thêm profile numeric-cell/header
+  whitespace, fixture requirement và intake manifest cho logo legacy chưa import.

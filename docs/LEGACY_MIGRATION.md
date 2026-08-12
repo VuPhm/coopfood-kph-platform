@@ -110,6 +110,7 @@ Baseline inventory và fixture plan đã được trích ngày 2026-08-12; xem
 [UI DNA](legacy/UI_DNA.md),
 [behavior inventory](legacy/BEHAVIOR_INVENTORY.md),
 [screen map](legacy/SCREEN_MAP.md) và
+[Excel compatibility](legacy/EXCEL_COMPATIBILITY.md),
 [kế hoạch golden fixtures](legacy/GOLDEN_FIXTURES_PLAN.md). Gate chỉ đóng khi
 fixture/screenshot cần thiết được phê duyệt và test tương ứng chạy được; tài liệu
 inventory một mình chưa đủ để bắt đầu KPH UI.

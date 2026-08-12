@@ -13,8 +13,10 @@ không phân biệt hoa thường nhưng không tự đoán cột không rõ ngh
 | `SKU` | Có | Chuỗi identifier |
 | `Tên sản phẩm` | Có | Chuỗi |
 
-Không đưa workbook thật vào repository. Test dùng fixture tổng hợp gồm barcode 13
-và 14 chữ số, leading zero và các trường hợp xung đột.
+Không đưa workbook thật vào repository. Profile file vận hành hiện tại và các
+quy tắc numeric-cell/header whitespace nằm ở
+[Excel compatibility](legacy/EXCEL_COMPATIBILITY.md). Test dùng fixture tổng hợp
+gồm barcode 13 và 14 chữ số, leading zero và các trường hợp xung đột.
 
 ## Pipeline
 
@@ -23,7 +25,9 @@ Upload → Parse → Normalize → Validate → Preview → Publish
 ```
 
 - Upload lưu checksum và metadata file.
-- Parse không chuyển identifier qua floating point.
+- Parse không chuyển identifier qua floating point. Numeric cell hợp lệ được đọc
+  bằng biểu diễn text exact trước normalization; cell scientific/formula/error hoặc
+  precision không bảo toàn là row error.
 - Normalize chỉ trim/Unicode/canonicalization đã công bố; giữ raw payload.
 - Validate trả lỗi theo dòng và lỗi toàn batch.
 - Preview không làm thay đổi catalog published.

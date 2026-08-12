@@ -100,6 +100,9 @@ chuỗi:
 
 - Barcode 8/12/13/14 digit, leading zero, Code 128/Code 39 alphanumeric nếu
   policy importer cho phép.
+- Header `Tên sản phẩm ` có whitespace cuối và tất cả tổ hợp identifier cell text/
+  numeric; numeric cell phải normalize sang string exact, không qua float/scientific
+  notation. Formula/error/precision-loss cell là row error.
 - Hai barcode khác nhau → cùng SKU/product là hợp lệ.
 - Một barcode → hai SKU/product là batch-blocking conflict.
 - Duplicate row hoàn toàn được gộp + warning.

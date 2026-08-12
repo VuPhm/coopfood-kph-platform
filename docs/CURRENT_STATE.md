@@ -59,14 +59,18 @@ Baseline legacy extraction F1 đã hoàn tất ở mức tài liệu từ nhánh
 
 ## Dữ liệu mẫu đã khảo sát
 
-File mẫu ngày 12.08 có năm cột:
+File mẫu input ngày 12.08 đã được khảo sát read-only; có một sheet `Sheet1`, 91
+dòng dữ liệu và năm cột:
 
 ```text
 NCC | Tên NCC | UPC | SKU | Tên sản phẩm
 ```
 
-Quan sát tại thời điểm khảo sát: 91 dòng, 91 UPC duy nhất, 85 SKU; sáu SKU có
-hai UPC, không có UPC nào ánh xạ tới nhiều SKU. File thật không được đưa vào Git.
+Quan sát tại thời điểm khảo sát: 91 UPC duy nhất, 85 SKU (sáu SKU có hai UPC), 40
+NCC và 84 tên sản phẩm; không UPC nào ánh xạ tới nhiều SKU. `NCC`, `UPC`, `SKU`
+là numeric cell trong sample và header `Tên sản phẩm ` có whitespace cuối; importer
+phải đọc chúng thành string exact. File thật không được đưa vào Git; xem
+`docs/legacy/EXCEL_COMPATIBILITY.md`.
 
 ## Chưa chốt
 

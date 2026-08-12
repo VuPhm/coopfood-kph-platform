@@ -18,6 +18,7 @@
 - [UI DNA legacy](legacy/UI_DNA.md)
 - [Behavior inventory legacy](legacy/BEHAVIOR_INVENTORY.md)
 - [Screen map legacy](legacy/SCREEN_MAP.md)
+- [Tương thích Excel legacy](legacy/EXCEL_COMPATIBILITY.md)
 - [Kế hoạch golden fixtures legacy](legacy/GOLDEN_FIXTURES_PLAN.md)
 - [Init prompt chuyển task](INIT_PROMPT.md)
 
