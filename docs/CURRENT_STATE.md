@@ -4,7 +4,7 @@ Cập nhật: 2026-08-12
 
 ## Giai đoạn
 
-`F3 — Identity và store isolation hoàn tất; F3-ID-01 và F3-ID-02 đã hoàn tất`
+`F4 — KPH online MVP (gate-first) đang triển khai; F4-GATE-01 contract slice đầu tiên đã hoàn tất`
 
 Repository mới đã được tách khỏi ứng dụng GitHub Pages hiện tại. Runtime F1 đã
 được scaffold và xác nhận local với Java 21/Spring Boot/Maven Wrapper, PostgreSQL

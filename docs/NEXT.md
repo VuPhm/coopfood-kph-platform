@@ -46,14 +46,19 @@ các thao tác KPH theo ADR-0006; `CHAIN_ADMIN` không có bypass ngầm.
 
 ### Acceptance criteria
 
-- Migration áp dụng được từ database trống và session không chứa secret nhạy cảm.
-- Request không xác thực bị từ chối; user đúng membership chỉ thấy store được
-  phép, còn cross-store read/write bị từ chối ở backend.
-- Role/action matrix khóa việc `STORE_MANAGER` đúng membership là authority KPH
-  tạm thời; `CHAIN_ADMIN` không tự động bypass các thao tác KPH.
-- Logout vô hiệu hóa session; cookie có thuộc tính bảo mật phù hợp môi trường.
-- Unit/integration/security tests và docs check pass; không log password, session
-  hoặc dữ liệu cá nhân đầy đủ.
+- Fixture JSON tổng hợp có trace tới behavior inventory và không chứa dữ liệu
+  thật, secret hoặc production identifier.
+- Date contract test khóa `HSD > NSX`, shelf life inclusive, round 20%/40%, hạn
+  lùi, warning/danger/expired precedence và LocalDate không phụ thuộc timezone.
+- KPH contract test khóa option/default matrix TPCN/TPTS và normalize detail
+  optional cho condition/resolution `Khác`.
+- Image contract test khóa precedence EXIF → lastModified → controlled clock,
+  JPEG output, resize trong 1280×720 và không upscale.
+- Excel contract test khóa 16 cột logic, vùng ảnh O:Q, approver R và
+  formula-injection guard; không so raw workbook bytes.
+- Backend full suite, fixture test và docs check pass. Actual media decoder/
+  stamper, workbook render review và screenshot baseline vẫn là điều kiện đóng
+  gate tiếp theo; chưa dựng KPH UI hoặc mutation trong task này.
 
 ### Quyết định cần giữ nguyên
 
