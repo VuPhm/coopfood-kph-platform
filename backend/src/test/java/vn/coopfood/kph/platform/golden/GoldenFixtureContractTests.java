@@ -12,6 +12,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TimeZone;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -81,11 +82,27 @@ class GoldenFixtureContractTests {
 	void dateStatusesPrioritizeExpiryAndKeepExpiryDateNonExpired() {
 		var result = new BusinessDateCalculator().calculate(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 20));
 		assertEquals(BusinessDateCalculator.Status.SAFE, result.statusAt(LocalDate.of(2026, 1, 10)));
+		assertEquals(BusinessDateCalculator.Status.SAFE, result.statusAt(LocalDate.of(2026, 1, 11)));
 		assertEquals(BusinessDateCalculator.Status.WARNING, result.statusAt(LocalDate.of(2026, 1, 12)));
 		assertEquals(BusinessDateCalculator.Status.DANGER, result.statusAt(LocalDate.of(2026, 1, 16)));
 		assertEquals(BusinessDateCalculator.Status.DANGER, result.statusAt(LocalDate.of(2026, 1, 20)));
 		assertEquals(BusinessDateCalculator.Status.EXPIRED, result.statusAt(LocalDate.of(2026, 1, 21)));
 		assertThrows(IllegalArgumentException.class, () -> result.statusAt(null));
+	}
+
+	@Test
+	void localDateResultIsStableAcrossDefaultTimeZones() {
+		var calculator = new BusinessDateCalculator();
+		var expected = calculator.calculate(LocalDate.of(2024, 2, 28), LocalDate.of(2024, 3, 8));
+		TimeZone original = TimeZone.getDefault();
+		try {
+			TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+			assertEquals(expected, calculator.calculate(LocalDate.of(2024, 2, 28), LocalDate.of(2024, 3, 8)));
+			TimeZone.setDefault(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+			assertEquals(expected, calculator.calculate(LocalDate.of(2024, 2, 28), LocalDate.of(2024, 3, 8)));
+		} finally {
+			TimeZone.setDefault(original);
+		}
 	}
 
 	@Test

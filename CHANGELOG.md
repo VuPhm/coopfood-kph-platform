@@ -57,3 +57,5 @@ trong Git và ADR.
   kiểm tra presentation date `dd/mm/yyyy`; fixture vẫn chờ product review.
 - F4-GATE-01 screenshot readiness: thêm ma trận scenario/viewport/seed/trace cho
   screenshot tổng hợp; không tạo screenshot giả hoặc mở KPH UI trước approval.
+- F4-GATE-01 date hardening: khóa biên warning và chứng minh kết quả `LocalDate`
+  không đổi theo default timezone của runner.

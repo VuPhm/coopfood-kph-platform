@@ -160,7 +160,7 @@ phải đọc chúng thành string exact. File thật không được đưa vào
 - F4-GATE-01 đang triển khai: thêm executable synthetic contract fixtures và pure
   policy tests cho date, KPH option matrix, image timestamp/resize manifest và
   Excel 16-column/O:Q/R/formula guard. Test class `GoldenFixtureContractTests`
-  hiện pass 8 test methods; fixture đã bổ sung biên validation ngày, precedence
+  hiện pass 9 test methods; fixture đã bổ sung biên validation ngày, precedence
   trạng thái, detail optional của `Khác`, kiểm tra aspect ratio/no-upscale và
   safe formula values. Manifest synthetic/provenance và presentation date
   `dd/mm/yyyy` đã được khóa bằng test; fixtures đặt trong backend test resources
