@@ -46,7 +46,8 @@ kiểm tra health endpoint và chạy test tự động trong CI.
 - Có source provenance, screen map và fixture matrix tổng hợp; không chứa dữ liệu
   thật, ảnh cá nhân hoặc bundle legacy.
 - Các khác biệt giữa login/store membership mới và local profile legacy được mô
-  tả rõ, chưa tự chọn policy sửa/duyệt/xóa.
+  tả rõ, gồm policy tạm thời chỉ CHT đúng membership được sửa/duyệt/vô hiệu hóa;
+  không tự suy diễn cửa sổ thời gian hoặc override.
 
 ### Trạng thái workstream legacy
 
@@ -67,5 +68,6 @@ schema trước quyết định liên quan.
 
 F2: Catalog vertical slice — import preview/publish và lookup barcode `0 hoặc 1`.
 F2 phải dùng catalog fixtures trong golden plan, định nghĩa rõ state scan
-`found/not-found/error` và giữ scanner/manual-input affordance đã inventory; chưa
-mở rộng thành KPH UI khi F4 gate chưa đạt.
+`found/not-found/error`; `not-found` phải cho quét lại hoặc fallback manual có cờ
+`NOT_FOUND` và giữ scanner/manual-input affordance đã inventory. Chưa mở rộng thành
+KPH UI khi F4 gate chưa đạt.

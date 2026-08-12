@@ -25,7 +25,8 @@ Roadmap là định hướng, không phải trạng thái. Trạng thái thật 
 - Tạo catalog/import/lookup golden fixtures, gồm nhiều barcode cùng SKU và
   conflict một barcode → nhiều product.
 - Định nghĩa state scanner `found/not-found/error` theo UI DNA, nhưng chưa dựng
-  màn hình KPH chính khi golden gate chưa đóng.
+  màn hình KPH chính khi golden gate chưa đóng; `not-found` cho quét lại hoặc
+  fallback manual có cờ `NOT_FOUND`.
 
 ## F3 — Identity và store isolation
 
@@ -33,11 +34,15 @@ Roadmap là định hướng, không phải trạng thái. Trạng thái thật 
 - Session/cookie security.
 - Tenant-aware authorization và security tests.
 - Chuyển store identity/detected-by sang session + membership theo policy đã chốt.
+- Security matrix: chỉ CHT cùng membership được sửa, duyệt/vô hiệu hóa phiếu;
+  không có bypass `CHAIN_ADMIN` ngầm.
 
 ## F4 — KPH online MVP
 
 - Quét/nhập barcode.
 - Tạo TPCN/TPTS, tối đa ba ảnh.
+- Giữ private original + stamped photo theo vòng đời phiếu; Excel/logo approved
+  lấy legacy read-only làm provenance và kiểm bằng fixture tổng hợp.
 - Snapshot catalog.
 - Luật ngày và Excel golden test.
 - Tái tạo giao diện từ UI DNA và kiểm tra behavior parity có chủ đích.

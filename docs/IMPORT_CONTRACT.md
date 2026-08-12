@@ -42,6 +42,8 @@ Upload → Parse → Normalize → Validate → Preview → Publish
 ### Hợp lệ/cảnh báo
 
 - Nhiều barcode cùng một SKU là hợp lệ.
+- Một NCC có thể cung cấp nhiều SKU/sản phẩm và không tạo warning chỉ vì quan hệ
+  một NCC → nhiều sản phẩm.
 - Dòng lặp hoàn toàn được gộp và cảnh báo.
 - Barcode checksum sai: policy chặn/cảnh báo cần được chốt từ dữ liệu vận hành.
 - SKU có nhiều NCC: giữ trong staging; cần quy tắc NCC primary trước khi publish.

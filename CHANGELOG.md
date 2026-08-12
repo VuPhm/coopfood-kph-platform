@@ -15,3 +15,6 @@ trong Git và ADR.
 - Chốt Java 21, Spring Boot 4.1.0 và Maven Wrapper 3.9.16 cho F1 qua ADR-0005.
 - Scaffold F1: PostgreSQL Compose local, Flyway baseline, health/readiness,
   Testcontainers smoke test và CI backend check.
+- Chốt policy MVP qua ADR-0006: barcode not-found retry/manual, HSD khác NSX,
+  nội dung Khác optional, CHT authority KPH, original/stamped media và
+  provenance Excel/logo legacy.

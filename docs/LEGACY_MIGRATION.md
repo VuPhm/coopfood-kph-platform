@@ -93,7 +93,9 @@ Legacy chưa có login server-side. Hệ thống mới phải thêm login mà kh
 - Người phát hiện mặc định từ tài khoản; chỉ cho chọn/ghi thay khi quyền cho phép.
 - Role ban đầu: employee, store manager, catalog admin, chain admin.
 - Tenant isolation ở backend; không chỉ ẩn UI.
-- Chưa chốt policy sửa/duyệt/xóa — phải quyết định trước implementation.
+- Tạm thời chỉ `STORE_MANAGER` (CHT) đúng membership được sửa, duyệt hoặc vô hiệu
+  hóa phiếu; backend phải kiểm role × store. Cửa sổ thời gian và override khẩn cấp
+  vẫn cần quyết định trước feature tương ứng.
 
 Nếu yêu cầu “login nghiệp vụ” thực chất là “logic nghiệp vụ”, cả hai đều đã được
 bao phủ: login/authorization mới và business logic legacy đều là release gate.

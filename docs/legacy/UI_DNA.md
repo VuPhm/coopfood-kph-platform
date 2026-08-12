@@ -134,8 +134,9 @@ tách hai dòng và hai nút tạo vẫn ở vị trí nổi bật. Safe area d�
 - Thành công đóng modal và điền mã; lỗi quyền/không có camera vẫn chỉ dẫn nhập
   tay hoặc dùng máy quét cầm tay dạng bàn phím.
 - Hệ thống mới giữ affordance và fallback này, sau đó lookup catalog đúng
-  cardinality `0 hoặc 1` để tự điền SKU/tên sản phẩm/NCC. Trạng thái not-found và
-  policy nhập tay vẫn chưa chốt.
+  cardinality `0 hoặc 1` để tự điền SKU/tên sản phẩm/NCC. Not-found hiện rõ lựa
+  chọn quét lại hoặc nhập tay; manual fallback phải giữ cờ `NOT_FOUND`, không mở
+  product-picker nhiều kết quả.
 
 ### Ảnh
 
@@ -196,5 +197,6 @@ hình KPH mới phải:
 2. Tạo screenshot tổng hợp cho desktop/mobile và các state trọng yếu.
 3. Phê duyệt golden fixtures ngày/phiếu/ảnh/Excel và biến chúng thành test chạy
    được.
-4. Chốt policy barcode không tìm thấy và quyền sửa/duyệt/vô hiệu hóa.
+4. Duyệt fixture/authorization evidence cho policy barcode not-found và CHT
+   sửa/duyệt/vô hiệu hóa đã chốt.
 5. Ghi acceptance criteria cho mọi khác biệt interaction có tác động người dùng.

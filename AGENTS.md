@@ -27,6 +27,7 @@ roadmap; dừng và ghi rõ mâu thuẫn nếu không thể giải quyết an to
 - Ngày hiển thị/nhập là `dd/mm/yyyy`, timezone nghiệp vụ
   `Asia/Ho_Chi_Minh`; backend lưu ngày nghiệp vụ bằng kiểu ngày, không lưu chuỗi.
 - `shelfLife = HSD - NSX + 1`; dưới 10 ngày thì hạn lùi bằng HSD.
+- `HSD` phải sau `NSX`; `HSD == NSX` là validation error.
 - Từ 10 ngày: hạn lùi `round(20%)`; cảnh báo là
   `round(40%) - round(20%)`; sau HSD luôn hết hạn.
 - Giữ hai loại phiếu TPCN/TPTS, tối đa ba ảnh và định dạng Excel đã được nghiệm
@@ -35,11 +36,17 @@ roadmap; dừng và ghi rõ mâu thuẫn nếu không thể giải quyết an to
 - Một barcode active chỉ ánh xạ tới một sản phẩm active; một SKU có thể có
   nhiều barcode.
 - Lookup barcode trả `0 hoặc 1`, không trả danh sách để người dùng chọn.
+- Barcode không tìm thấy cho phép quét lại hoặc fallback nhập tay có trạng thái
+  `NOT_FOUND`; không được suy diễn product.
 - Phiếu KPH phải giữ snapshot catalog tại thời điểm tạo.
 - UI mới phải giữ các interaction/affordance đã được chấp nhận trong UI DNA;
   mọi khác biệt có tác động người dùng cần acceptance criteria.
 - Login/role/store membership mới không được làm thay đổi ngầm logic KPH/date/
   image/Excel; store identity và detected-by chuyển sang session theo quyền.
+- Nội dung condition/resolution `Khác` là optional; `STORE_MANAGER` đúng membership
+  là role tạm thời duy nhất được sửa, duyệt hoặc vô hiệu hóa phiếu.
+- Giữ private cả ảnh gốc và ảnh stamped theo vòng đời phiếu; Excel/logo approved
+  lấy legacy read-only làm provenance, không đưa file vận hành thật vào Git.
 
 ## Quy tắc thay đổi
 

@@ -76,10 +76,11 @@ Fixture JSON dùng ISO date cho expected machine contract và kèm display
 | D-008 | Today sau HSD một ngày | — | Expired, luôn ưu tiên trạng thái hết hạn |
 | D-009 | Năm nhuận qua 29/02 | — | Không lệch ngày/timezone |
 | D-010 | DST-independent Asia/Ho_Chi_Minh | — | Kết quả LocalDate không đổi theo UTC offset của runner |
+| D-011 | 01/01/2026 → 01/01/2026 | — | Validation error `HSD phải sau NSX`; không có return-date result |
+| D-012 | 02/01/2026 → 01/01/2026 | — | Validation error; không có return-date result |
 
-Case `HSD == NSX` phải để expected là `pending-business-decision`, không khóa
-theo validator legacy, vì hợp đồng công thức cho shelf life một ngày nhưng UI
-legacy hiện chặn cùng ngày.
+Case `HSD == NSX` phải có expected validation error, không tạo return-date result;
+thêm case `HSD < NSX` với cùng outcome. Công thức inclusive chỉ chạy khi `HSD > NSX`.
 
 ### Sync field
 
@@ -106,8 +107,9 @@ chuỗi:
 - Preview không xuất hiện trong store lookup; chỉ catalog published được lookup.
 - Lookup mỗi barcode expected là `null` hoặc một object, không bao giờ array.
 - Object expected gồm barcode, SKU, product name, supplier code/name primary.
-- Barcode not-found fixture tồn tại nhưng expected action chặn/manual giữ
-  `pending-business-decision` cho tới khi policy được chốt.
+- Barcode not-found fixture: hiển thị `Quét lại` và `Nhập tay`; chọn manual giữ
+  barcode scan (nếu có), `catalogLookupStatus=NOT_FOUND`, product reference null
+  và không có product-picker array.
 
 ## Golden phiếu KPH
 
@@ -115,7 +117,8 @@ JSON fixture không chứa Blob; ảnh tham chiếu bằng fixture ID. Bao phủ
 
 - TPCN và TPTS với exact conditional option matrix.
 - `EA` số nguyên và `kg` số thập phân dương.
-- Condition/resolution “Khác” có/không detail để buộc quyết định validation.
+- Condition/resolution “Khác” có/không detail; cả hai valid và bản trống normalize
+  thành nhãn `Khác`/`KHÁC` tương ứng.
 - Một, hai, ba ảnh; ảnh thứ tư bị reject.
 - Invalid detected/resolution date, quantity 0/NaN, thiếu actor, thiếu ảnh, thiếu
   cả SKU và product name.
@@ -124,7 +127,8 @@ JSON fixture không chứa Blob; ảnh tham chiếu bằng fixture ID. Bao phủ
 - Session store/actor không khớp payload client; backend phải dùng/validate
   authorized context và chặn cross-store.
 - Idempotency: replay cùng client mutation trả cùng record, không tạo bản sao.
-- Invalidate thay hard delete, có actor/reason/audit sau khi policy role được chốt.
+- Invalidate thay hard delete, có actor/reason/audit; chỉ CHT cùng membership được
+  sửa, duyệt/vô hiệu hóa, `CHAIN_ADMIN` không bypass ngầm.
 
 Expected snapshot gồm tối thiểu: type, business dates, actor/store IDs, scanned
 barcode, catalog reference, SKU/product/supplier snapshot, quantity/unit,
@@ -151,6 +155,8 @@ Manifest expected kiểm:
 - Timestamp chọn đúng precedence EXIF → metadata/lastModified → controlled clock.
 - Stamp có store code/name synthetic và không tràn card ở portrait/landscape.
 - Backend lưu/checksum/order và không tin client-provided audit timestamp.
+- Record giữ private cả original và stamped reference; expected manifest kiểm đủ
+  hai version, thứ tự và quyền truy cập thay vì chỉ kiểm output stamped.
 
 Pixel golden chỉ chạy trên browser/font image cố định. Test logic/dimension/size
 và metadata là primary; screenshot crop stamp là visual review phụ để tránh
@@ -182,8 +188,9 @@ Không so toàn file byte-for-byte. Mở workbook và canonicalize:
 - Filename loại phiếu + ngày business local.
 
 Sau structural test, render PDF/PNG bằng tool cố định để review các trang mẫu:
-title/header không vỡ, ảnh không crop, row/signature area đọc được. Mẫu approved
-chính thức và yêu cầu logo vẫn chưa chốt; không lấy file vận hành thật làm golden.
+title/header không vỡ, ảnh không crop, row/signature area đọc được. Template/logo
+approved lấy legacy read-only làm provenance, nhưng không lấy workbook vận hành thật
+làm golden: trích descriptor/canonical expectations và chỉ dùng asset đã được duyệt.
 
 ## Visual screenshot baseline
 
@@ -209,7 +216,7 @@ phép anti-alias tolerance nhỏ; layout/color/text difference ngoài tolerance 
 | F1 | Review inventory và plan; chốt nơi lưu fixture + test runner sau ADR runtime | Tech owner + nghiệp vụ |
 | F2 | Tạo catalog/import/lookup fixtures và contract tests `0/1` | Catalog owner/nghiệp vụ |
 | F3 | Thêm identity/tenant synthetic fixtures và security matrix | Security/tech owner |
-| Trước F4 UI | Chốt date boundary, KPH options/defaults, barcode not-found, role policy | Product/nghiệp vụ |
+| Trước F4 UI | Duyệt date/KPH/media/Excel fixture chứa các policy đã chốt; chỉ còn time window/override nếu feature đó được implement | Product/nghiệp vụ |
 | F4 | Chạy date/KPH/image/Excel golden; duyệt screenshot baseline | Product/nghiệp vụ + tech owner |
 | F5 | Thêm offline/retry/idempotency/device scenarios | Pilot owner |
 

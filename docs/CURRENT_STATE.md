@@ -41,6 +41,15 @@ Baseline legacy extraction F1 đã hoàn tất ở mức tài liệu từ nhánh
   kỹ thuật không được copy.
 - Legacy scanner hiện chỉ điền raw SKU/UPC, chưa lookup catalog; lookup tự điền
   SKU/tên sản phẩm/NCC là capability mới phải giữ cardinality `0 hoặc 1`.
+- Barcode lookup không tìm thấy cho phép quét lại hoặc fallback nhập tay có cờ
+  `NOT_FOUND`; fallback không suy diễn product hay hiển thị danh sách lựa chọn.
+- `HSD == NSX` là validation error. Nội dung condition/resolution `Khác` là
+  optional và normalize về nhãn legacy khi trống.
+- Tạm thời chỉ `STORE_MANAGER` (CHT) đúng membership được sửa, duyệt hoặc vô hiệu
+  hóa phiếu; `CHAIN_ADMIN` không có bypass KPH ngầm.
+- Một NCC có thể cung cấp nhiều sản phẩm. Cả ảnh original và stamped được giữ
+  private theo vòng đời phiếu; Excel/logo approved dùng legacy read-only làm
+  provenance, chỉ descriptor/asset đã duyệt mới vào repo mới.
 - Legacy chỉ cache app shell; record/ảnh KPH sống trong memory, còn store profile
   và tối đa năm detected-by sống trong localStorage. Đây không phải offline sync
   hoặc tenant isolation của hệ thống mới.
@@ -62,19 +71,11 @@ hai UPC, không có UPC nào ánh xạ tới nhiều SKU. File thật không đ�
 ## Chưa chốt
 
 - Nhà cung cấp hosting/PostgreSQL/object storage.
-- Chính sách cho barcode không tìm thấy: chặn hay cho nhập thủ công có cờ.
 - Quy tắc chọn NCC chính khi một SKU có nhiều NCC trong tương lai.
-- Cửa sổ chỉnh sửa/duyệt phiếu của nhân viên và cửa hàng trưởng.
-- Mẫu Excel chuẩn để golden-test hệ thống mới.
 - Yêu cầu SSO/MFA và retention dữ liệu chính thức.
-- Policy cho store manager/employee sửa, duyệt, vô hiệu hóa phiếu.
 - Mức độ thay đổi visual/interaction nào được chấp nhận so với UI legacy.
-- `HSD == NSX` cho sản phẩm shelf life một ngày: công thức domain biểu diễn được
-  nhưng validator lookup legacy hiện chặn.
-- Có bắt buộc nhập nội dung cụ thể khi tình trạng/biện pháp là “Khác” hay không.
-- Yêu cầu logo chính xác trong Excel approved; source legacy hiện ghi thông tin
-  công ty/store nhưng không add logo vào workbook.
-- Chính sách lưu bản gốc/bản stamped và retention ảnh.
+- Cửa sổ thời gian sửa/duyệt, quyền override khẩn cấp và thời hạn retention sau
+  MVP cho bản gốc/stamped.
 
 ## Rủi ro hiện tại
 
@@ -96,5 +97,5 @@ hai UPC, không có UPC nào ánh xạ tới nhiều SKU. File thật không đ�
 - Môi trường agent hiện có JDK 17 và Docker daemon chưa chạy; build/test backend
   phải xác nhận lại trên JDK 21 + Docker hoặc CI trước khi đánh dấu F1 hoàn tất.
 - KPH UI chính bị gate cho tới khi screenshot tổng hợp được duyệt, date/KPH/
-  image/Excel golden fixtures thành test chạy được và các policy barcode not-found,
-  quyền sửa/duyệt/vô hiệu hóa được chốt.
+  image/Excel golden fixtures thành test chạy được. Feature nào cần cửa sổ sửa/
+  duyệt hoặc override khẩn cấp vẫn bị gate tới khi policy đó được chốt.

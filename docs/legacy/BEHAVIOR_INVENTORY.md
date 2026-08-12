@@ -23,8 +23,8 @@ phải API identifier.
 | KPH-03 | TPTS hiện Hư hỏng, Cận date, Hết HSD, Khác; mặc định Hư hỏng | Giữ |
 | KPH-04 | TPCN hiện biện pháp HỦY, ĐỔI, XUẤT TRẢ, KHÁC; mặc định hiện hành là HỦY sau reset form | Giữ danh sách; xác nhận lại default với nghiệp vụ trước UI implementation |
 | KPH-05 | TPTS chỉ hiện HỦY và KHÁC; mặc định HỦY | Giữ |
-| KPH-06 | Chọn tình trạng Khác mới hiện nội dung tình trạng; trống được normalize thành “Khác” | Giữ interaction; cân nhắc yêu cầu nhập nội dung bằng acceptance criteria |
-| KPH-07 | Chọn biện pháp KHÁC mới hiện nội dung xử lý; trống được normalize thành “KHÁC” | Giữ interaction; policy bắt buộc nội dung chưa chốt |
+| KPH-06 | Chọn tình trạng Khác mới hiện nội dung tình trạng; trống được normalize thành “Khác” | Giữ interaction; nội dung là optional, trống giữ nhãn “Khác” |
+| KPH-07 | Chọn biện pháp KHÁC mới hiện nội dung xử lý; trống được normalize thành “KHÁC” | Giữ interaction; nội dung là optional, trống giữ nhãn “KHÁC” |
 | KPH-08 | Ngày phát hiện mặc định là ngày local hiện tại; số lượng mặc định `1`; đơn vị mặc định `EA`, lựa chọn `EA` hoặc `kg` | Giữ với timezone `Asia/Ho_Chi_Minh` |
 | KPH-09 | Ngày phát hiện, người phát hiện, số lượng > 0 và ít nhất một ảnh là bắt buộc | Giữ; backend validation là nguồn quyết định |
 | KPH-10 | Cần ít nhất một trong SKU/UPC hoặc tên hàng hóa; SKU tối đa 50, tên hàng 200, NCC 150, người phát hiện 100, note/nội dung xử lý 255 | Giữ làm baseline; catalog lookup có thể làm SKU/product snapshot bắt buộc theo policy mới |
@@ -43,7 +43,7 @@ phải API identifier.
 | ID-03 | Tối đa 5 tên người phát hiện gần nhất lưu localStorage, de-duplicate không phân biệt hoa/thường; tên mới nhất làm default | Cải tiến; mặc định actor từ account, lịch sử/ghi thay chỉ khi role cho phép |
 | ID-04 | Legacy không login, role, session hoặc tenant check | Cải tiến bắt buộc; backend kiểm membership cho mọi request store-scoped |
 | ID-05 | Store identity được đóng trực tiếp vào ảnh và đưa vào tóm tắt/Excel | Giữ snapshot presentation; nguồn store phải là session-authorized context |
-| ID-06 | Policy nhân viên/manager sửa, duyệt, vô hiệu hóa phiếu chưa tồn tại | Chưa chốt; cần ma trận role × store × action trước implementation |
+| ID-06 | Policy nhân viên/manager sửa, duyệt, vô hiệu hóa phiếu chưa tồn tại | Cải tiến bắt buộc: tạm thời chỉ `STORE_MANAGER` (CHT) đúng membership được thực hiện; backend matrix phải chặn mọi role khác, gồm `CHAIN_ADMIN` |
 
 Login mới không được thêm bước chọn store/người phát hiện lặp lại trên mỗi phiếu.
 Sau login, cửa hàng hợp lệ và actor mặc định phải sẵn ngay trong workspace; chỉ
@@ -54,7 +54,7 @@ hiện switch/override khi membership và quyền thực sự cho phép.
 | ID | Hành vi quan sát được | Phân loại / hợp đồng mới |
 |---|---|---|
 | DATE-01 | Nhập/hiển thị `dd/mm/yyyy`, parse theo local date, không dùng UTC timestamp cho NSX/HSD | Giữ; backend `LocalDate`, database `date` |
-| DATE-02 | `shelfLife = HSD - NSX + 1`; HSD phải sau NSX ít nhất một ngày trong lookup UI | Giữ công thức; boundary “cùng ngày” cần fixture vì shelf life 1 về lý thuyết nhưng UI hiện chặn |
+| DATE-02 | `shelfLife = HSD - NSX + 1`; HSD phải sau NSX ít nhất một ngày trong lookup UI | Giữ công thức và validator legacy: `HSD == NSX` là validation error, không tính shelf life một ngày |
 | DATE-03 | `shelfLife < 10`: hạn lùi bằng HSD và không có mốc cảnh báo | Giữ |
 | DATE-04 | Từ 10 ngày: offset hạn lùi `Math.round(20% × shelfLife)`; mốc cảnh báo `Math.round(40% × shelfLife)` trước HSD | Giữ chính xác rounding bằng golden test |
 | DATE-05 | Sau HSD: trạng thái “Đã hết HSD”; vào ngày HSD chưa bị coi là sau HSD | Giữ |
@@ -66,10 +66,8 @@ hiện switch/override khi membership và quyền thực sự cho phép.
 | DATE-11 | Calendar chỉ mở từ nút lịch; click ngoài/resize/Escape đóng; mở lookup không autofocus NSX | Giữ interaction |
 | DATE-12 | Timeline UI tự tính lại mốc cảnh báo/hạn lùi ngoài core result | Cải tiến; hệ thống mới phải dùng cùng pure domain result để tránh hai implementation lệch nhau |
 
-Mâu thuẫn cần giải quyết bằng fixture: `DOMAIN_RULES.md` cho phép biểu diễn
-`shelfLife < 10`, gồm cả một ngày, trong khi validator lookup legacy chặn
-`HSD == NSX`. Không thay đổi hợp đồng ở task này; case này được đánh dấu cần xác
-nhận trong kế hoạch golden.
+Biên cùng ngày đã được chốt theo validator legacy: công thức inclusive chỉ áp dụng
+sau khi validation xác nhận `HSD > NSX`; `HSD == NSX` phải trả lỗi.
 
 ## Barcode và scanner
 
@@ -81,7 +79,7 @@ nhận trong kế hoạch golden.
 | SCAN-04 | Permission/no-camera/start failure hiển thị lỗi và nhắc nhập tay hoặc máy quét cầm tay | Giữ |
 | SCAN-05 | Legacy không lookup catalog và không tự điền tên/NCC; field scanner đang gọi chung “SKU/UPC” | Cải tiến F2/F4; scan barcode lookup trả `0 hoặc 1`, tự điền SKU/tên/NCC |
 | SCAN-06 | Một barcode active → một product active; một SKU → nhiều barcode | Hợp đồng mới đã accepted ở ADR-0003 |
-| SCAN-07 | Policy barcode không tìm thấy (chặn hay manual có cờ) | Chưa chốt; là gate trước KPH UI |
+| SCAN-07 | Policy barcode không tìm thấy (chặn hay manual có cờ) | Cải tiến có chủ đích: cho quét lại; nếu người dùng chọn nhập tay thì giữ barcode đã quét (nếu có) và trạng thái `NOT_FOUND`, không hiển thị danh sách product |
 
 ## Ảnh
 
@@ -95,6 +93,7 @@ nhận trong kế hoạch golden.
 | IMG-06 | Resize không upscale, giữ tỷ lệ trong 1280×720; encode JPEG nhiều pass hướng tới 550 KiB | Giữ baseline; giới hạn server/object storage cần chốt riêng |
 | IMG-07 | Preview vuông crop `cover`; viewer toàn ảnh `contain`; desktop hover lens 2.5×, touch press/drag lens 2.75× | Giữ affordance xem chi tiết, có thể thay implementation |
 | IMG-08 | Blob/object URL chỉ tồn tại trong phiên và được revoke khi xóa/unload | Loại bỏ persistence model; vẫn giữ cleanup ở client mới |
+| IMG-09 | Legacy không có persistence server cho original/stamped | Cải tiến bắt buộc: giữ private cả bản gốc và bản stamped theo vòng đời phiếu; stamped không thay thế evidence gốc |
 
 ## Selection, modal và accessibility
 
@@ -114,7 +113,7 @@ nhận trong kế hoạch golden.
 |---|---|---|
 | XLSX-01 | Mỗi lần export chỉ một loại TPCN hoặc TPTS và chỉ các dòng selected của tab đó | Giữ |
 | XLSX-02 | Sheet tên theo loại; landscape, fit width 1, gridlines; title loại phiếu ở hàng 5; header hai tầng hàng 7–8 | Giữ bằng structural golden |
-| XLSX-03 | Thông tin công ty, `CO.OP FOOD`, `STORE` ở A1:A3; Times New Roman; footer có mã biểu mẫu/lần ban hành/trang | Giữ; logo thực tế chưa được add vào workbook source, cần mẫu phê duyệt để chốt |
+| XLSX-03 | Thông tin công ty, `CO.OP FOOD`, `STORE` ở A1:A3; Times New Roman; footer có mã biểu mẫu/lần ban hành/trang | Giữ; mẫu Excel/logo approved dùng legacy read-only làm provenance, nhưng golden chỉ dùng descriptor/asset đã duyệt và dữ liệu tổng hợp |
 | XLSX-04 | Cột logic: STT, ngày phát hiện, SKU/UPC, tên hàng, NCC, ĐVT, số lượng, tình trạng, người phát hiện, HỦY, ĐỔI, XUẤT TRẢ, KHÁC, ngày xử lý, ảnh, người duyệt | Giữ thứ tự |
 | XLSX-05 | Export cuối luôn mở vùng ảnh thành O:Q và chuyển người duyệt sang R; tối đa ba ảnh, mỗi ảnh một cột, fit giữ tỷ lệ, row height 105 | Giữ bằng image-anchor golden |
 | XLSX-06 | Sheet được protect bằng password ngẫu nhiên, spin count 100000; format/insert/delete/sort đều khóa theo cấu hình hiện hành | Giữ outcome, không so raw hash |
@@ -134,11 +133,7 @@ nhận trong kế hoạch golden.
 
 ## Khoảng trống phải chốt
 
-- Barcode không tìm thấy: chặn hay manual entry có cờ/audit.
 - SKU nhiều NCC: cách chọn NCC primary.
-- `HSD == NSX` có hợp lệ cho sản phẩm shelf life một ngày hay không.
-- “Khác” có bắt buộc nhập nội dung cụ thể không.
-- Quyền sửa/duyệt/vô hiệu hóa và cửa sổ thời gian theo role.
-- Stamp ảnh client, bản gốc và retention: lưu phiên bản nào, ai được xem.
-- Mẫu Excel chuẩn được nghiệp vụ ký duyệt, gồm yêu cầu logo và protection.
+- Cửa sổ thời gian sửa/duyệt và quyền override khẩn cấp sau MVP.
+- Thời hạn retention/exception deletion sau MVP cho original và stamped.
 - Mức visual/interaction deviation được chấp nhận sau accessibility fixes.

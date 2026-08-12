@@ -5,7 +5,10 @@
 ### Unit
 
 - Luật ngày/hạn lùi và edge cases.
+- `HSD == NSX`/`HSD < NSX` bị reject; content `Khác` rỗng được chấp nhận và
+  normalize theo contract.
 - Normalize/validate identifier.
+- Scan not-found cho phép retry/manual nhưng manual record giữ flag `NOT_FOUND`.
 - Permission decisions thuần.
 - State transition của KPH/import/sync.
 
@@ -22,6 +25,9 @@
 
 Ma trận user × role × store × action. Đây là release gate, không phải test bổ
 sung tùy chọn.
+
+Ma trận phải chứng minh chỉ CHT cùng membership được sửa, duyệt/vô hiệu hóa phiếu;
+`CHAIN_ADMIN` không có bypass ngầm cho ba thao tác này.
 
 ### Contract
 

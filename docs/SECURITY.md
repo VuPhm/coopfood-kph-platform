@@ -5,11 +5,12 @@
 | Vai trò | Phạm vi |
 |---|---|
 | `EMPLOYEE` | Tạo và xem dữ liệu được phép tại cửa hàng của mình |
-| `STORE_MANAGER` | Quản lý/xuất dữ liệu cửa hàng được cấp quyền |
+| `STORE_MANAGER` | Quản lý/xuất dữ liệu cửa hàng được cấp quyền; tạm thời là role duy nhất được sửa, duyệt hoặc vô hiệu hóa phiếu tại store membership của mình |
 | `CATALOG_ADMIN` | Import và publish catalog |
-| `CHAIN_ADMIN` | Quản trị toàn chuỗi |
+| `CHAIN_ADMIN` | Quản trị toàn chuỗi; không tự có quyền sửa/duyệt/vô hiệu hóa phiếu KPH |
 
-Chi tiết sửa/duyệt/xóa cần business decision trước khi implement.
+Không role nào hard-delete phiếu đã đồng bộ. Cửa sổ thời gian sửa/duyệt là policy
+riêng chưa chốt và không được tự suy diễn.
 
 ## Nguyên tắc
 
@@ -37,6 +38,8 @@ Chi tiết sửa/duyệt/xóa cần business decision trước khi implement.
 
 - User cửa hàng A không đọc/sửa tài nguyên cửa hàng B dù đoán ID.
 - Employee không gọi admin endpoint.
+- Chỉ `STORE_MANAGER` có membership cùng store mới sửa, duyệt hoặc vô hiệu hóa
+  phiếu; `CHAIN_ADMIN` không vượt qua guard này nếu chưa có policy/ADR mới.
 - Catalog staging không lộ qua lookup.
 - Ảnh private không tải được khi thiếu quyền hoặc URL hết hạn.
 - Retry mutation không tạo trùng.

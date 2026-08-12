@@ -34,6 +34,11 @@ Yêu cầu bắt buộc mới được bổ sung:
   session/membership theo quyền, nhưng không làm chậm luồng tạo phiếu.
 - Một barcode active chỉ ánh xạ một product active; một SKU có thể có nhiều
   barcode; mỗi lần quét trả 0 hoặc 1 kết quả.
+- Barcode không tìm thấy cho phép quét lại hoặc nhập tay có cờ `NOT_FOUND`;
+  `HSD == NSX` là lỗi; nội dung `Khác` optional.
+- Tạm thời chỉ CHT đúng store membership được sửa/duyệt/vô hiệu hóa phiếu. Giữ
+  private ảnh original + stamped theo vòng đời phiếu; Excel/logo approved lấy
+  legacy read-only làm provenance, không đưa file vận hành thật vào Git.
 
 Task đầu tiên của bạn không phải viết lại UI ngay. Hãy:
 1. Rà lại handoff packet và repository state.
