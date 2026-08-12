@@ -1,0 +1,65 @@
+# Co.op Food KPH Platform
+
+Nền tảng ghi nhận hàng không phù hợp (KPH) cho nhiều cửa hàng Co.op Food.
+Repository này là nơi phát triển hệ thống mới có tài khoản, phân quyền theo cửa
+hàng, danh mục SKU dùng chung, quét barcode, đồng bộ offline và quản trị toàn
+chuỗi.
+
+Ứng dụng Pages hiện tại tiếp tục được bảo trì độc lập trong repository
+`tool-kph`; không sao chép bundle/minified source từ hệ thống cũ vào đây.
+
+## Trạng thái
+
+- Giai đoạn: `Foundation / chưa scaffold runtime`.
+- Mục tiêu gần nhất: import catalog → publish → quét barcode trả đúng một sản
+  phẩm.
+- Backend dự kiến: Java modular monolith + PostgreSQL.
+- Frontend dự kiến: Store PWA và Admin Web trong cùng monorepo.
+- Chưa có môi trường production hoặc dữ liệu thật trong repository.
+
+Xem [trạng thái hiện tại](docs/CURRENT_STATE.md) và
+[kế hoạch](docs/ROADMAP.md) trước khi bắt đầu công việc.
+
+## Bắt đầu làm việc
+
+1. Đọc `AGENTS.md`.
+2. Đọc `docs/CURRENT_STATE.md` và `docs/NEXT.md`.
+3. Nếu thay đổi kiến trúc hoặc hợp đồng nghiệp vụ, tạo/cập nhật ADR trước.
+4. Làm một vertical slice nhỏ, kèm test và cập nhật tài liệu liên quan.
+5. Chạy `./scripts/check-docs.sh` trước khi bàn giao.
+
+## Bản đồ repository
+
+```text
+apps/store-pwa/       PWA cho nhân viên và cửa hàng trưởng
+apps/admin-web/       Quản trị catalog, cửa hàng, tài khoản
+backend/              Java modular monolith
+database/             Quy ước migration và schema
+packages/             UI, API client và domain package dùng chung
+docs/                 Kiến trúc, nghiệp vụ, ADR, vận hành và roadmap
+samples/              Chỉ fixture tổng hợp/ẩn danh
+scripts/              Kiểm tra cục bộ và công cụ vận hành
+```
+
+## Nguồn sự thật
+
+| Nội dung | Tài liệu |
+|---|---|
+| Trạng thái và blocker | `docs/CURRENT_STATE.md` |
+| Công việc kế tiếp | `docs/NEXT.md` |
+| Phạm vi sản phẩm | `docs/PROJECT_CHARTER.md` |
+| Luật nghiệp vụ | `docs/DOMAIN_RULES.md` |
+| Kiến trúc | `docs/ARCHITECTURE.md` và ADR |
+| Dữ liệu/import | `docs/DATA_MODEL.md`, `docs/IMPORT_CONTRACT.md` |
+| Bảo mật | `docs/SECURITY.md` |
+| Chất lượng | `docs/TEST_STRATEGY.md` |
+| Triển khai/vận hành | `docs/OPERATIONS.md` |
+
+## Nguyên tắc
+
+- Một lần quét barcode trả về không quá một sản phẩm đang hiệu lực.
+- Một SKU có thể có nhiều barcode.
+- Mọi giao dịch KPH thuộc đúng một cửa hàng và được kiểm soát ở backend.
+- Phiếu lịch sử giữ snapshot SKU/tên sản phẩm/NCC tại thời điểm lập.
+- Thiết kế sẵn đường mở rộng, chỉ triển khai hạ tầng khi có nhu cầu đo được.
+- Không đưa dữ liệu vận hành thật, thông tin nhân viên hoặc secret vào Git.

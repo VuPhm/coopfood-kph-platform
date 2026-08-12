@@ -1,0 +1,35 @@
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Java
+.gradle/
+target/
+build/
+out/
+
+# Node
+node_modules/
+dist/
+coverage/
+.vite/
+.pnpm-store/
+
+# Local services and generated data
+.data/
+uploads/
+tmp/
+*.log
+
+# Test artefacts
+playwright-report/
+test-results/

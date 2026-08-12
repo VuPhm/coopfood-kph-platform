@@ -1,0 +1,36 @@
+name: Feature slice
+description: Đề xuất một vertical slice nhỏ
+title: "feat: "
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: Người dùng hoặc vận hành đạt được điều gì có thể đo/kiểm thử?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Phạm vi và ngoài phạm vi
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: risk
+    attributes:
+      label: Data, security, migration và rollout
+  - type: checkboxes
+    id: readiness
+    attributes:
+      label: Readiness
+      options:
+        - label: Đã đọc CURRENT_STATE và NEXT
+          required: true
+        - label: Đã xác định có cần ADR hay không
+          required: true

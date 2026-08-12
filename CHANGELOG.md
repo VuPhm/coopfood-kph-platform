@@ -1,0 +1,11 @@
+# Changelog
+
+Tuân theo [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) ở mức đơn
+giản. Chỉ ghi thay đổi người dùng/vận hành cần biết; lịch sử kỹ thuật chi tiết nằm
+trong Git và ADR.
+
+## [Unreleased]
+
+### Added
+
+- Khởi tạo repository, bộ tài liệu nền và mô hình vận hành tiến hóa.

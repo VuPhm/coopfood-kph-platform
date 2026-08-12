@@ -1,0 +1,58 @@
+# Hợp đồng import catalog
+
+## Định dạng đầu vào hiện tại
+
+Workbook có một bảng với các header sau; importer trim khoảng trắng và so khớp
+không phân biệt hoa thường nhưng không tự đoán cột không rõ nghĩa:
+
+| Header | Bắt buộc | Kiểu logic |
+|---|---:|---|
+| `NCC` | Có | Chuỗi identifier |
+| `Tên NCC` | Có | Chuỗi |
+| `UPC` | Có | Chuỗi identifier |
+| `SKU` | Có | Chuỗi identifier |
+| `Tên sản phẩm` | Có | Chuỗi |
+
+Không đưa workbook thật vào repository. Test dùng fixture tổng hợp gồm barcode 13
+và 14 chữ số, leading zero và các trường hợp xung đột.
+
+## Pipeline
+
+```text
+Upload → Parse → Normalize → Validate → Preview → Publish
+```
+
+- Upload lưu checksum và metadata file.
+- Parse không chuyển identifier qua floating point.
+- Normalize chỉ trim/Unicode/canonicalization đã công bố; giữ raw payload.
+- Validate trả lỗi theo dòng và lỗi toàn batch.
+- Preview không làm thay đổi catalog published.
+- Publish chạy transaction và tạo `catalog_version` mới.
+
+## Validation
+
+### Chặn publish
+
+- Thiếu header hoặc trường bắt buộc.
+- Barcode chứa giá trị không được policy chấp nhận.
+- Cùng barcode ánh xạ tới nhiều SKU/sản phẩm/NCC khác nhau.
+- Cùng SKU có tên sản phẩm không nhất quán trong cùng batch.
+- File không đọc được hoặc vượt giới hạn đã cấu hình.
+
+### Hợp lệ/cảnh báo
+
+- Nhiều barcode cùng một SKU là hợp lệ.
+- Dòng lặp hoàn toàn được gộp và cảnh báo.
+- Barcode checksum sai: policy chặn/cảnh báo cần được chốt từ dữ liệu vận hành.
+- SKU có nhiều NCC: giữ trong staging; cần quy tắc NCC primary trước khi publish.
+
+## Idempotency
+
+- Cùng checksum đã publish không tạo phiên bản trùng nếu không có override có
+  audit.
+- Retry publish cùng batch không tạo dữ liệu trùng.
+
+## Khả năng mở rộng
+
+Giai đoạn đầu xử lý trong process nếu SLA đáp ứng. API và schema vẫn dùng batch
+status để có thể chuyển sang worker/queue sau này mà không đổi contract UI.
