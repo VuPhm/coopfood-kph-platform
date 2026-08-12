@@ -9,6 +9,7 @@ export type CatalogBatchStatus = "VALIDATED" | "REJECTED";
 export type CatalogRowStatus = "VALID" | "WARNING" | "ERROR";
 export type CatalogLookupStatus = "found" | "not-found" | "error";
 export type IdentityRole = "EMPLOYEE" | "STORE_MANAGER" | "CATALOG_ADMIN" | "CHAIN_ADMIN";
+export type GlobalRole = "CATALOG_ADMIN" | "CHAIN_ADMIN";
 
 export interface CatalogImportRowPreview {
   rowNumber: number;
@@ -62,13 +63,65 @@ export interface UserResponse {
   id: string;
   username: string;
   displayName: string;
-  roles: IdentityRole[];
+  roles: GlobalRole[];
   memberships: StoreMembership[];
 }
 
 export interface LoginResponse {
   user: UserResponse;
   csrfToken: string;
+}
+
+export interface AdminUser {
+  id: string;
+  username: string;
+  displayName: string;
+  active: boolean;
+  roles: Array<"CATALOG_ADMIN" | "CHAIN_ADMIN">;
+}
+
+export interface AdminStore {
+  id: string;
+  storeCode: string;
+  storeName: string;
+  active: boolean;
+}
+
+export interface AdminMembership {
+  userId: string;
+  username: string;
+  displayName: string;
+  storeId: string;
+  role: "EMPLOYEE" | "STORE_MANAGER";
+  active: boolean;
+}
+
+export interface CreateUserRequest {
+  username: string;
+  password: string;
+  displayName: string;
+  roles: Array<"CATALOG_ADMIN" | "CHAIN_ADMIN">;
+}
+
+export interface UpdateUserRequest {
+  displayName?: string;
+  password?: string;
+  active?: boolean;
+}
+
+export interface CreateStoreRequest {
+  storeCode: string;
+  storeName: string;
+}
+
+export interface UpdateStoreRequest {
+  storeName?: string;
+  active?: boolean;
+}
+
+export interface MembershipRequest {
+  role: "EMPLOYEE" | "STORE_MANAGER";
+  active?: boolean;
 }
 
 export interface CatalogApiClientOptions {
@@ -158,6 +211,70 @@ export function createCatalogApiClient(options: CatalogApiClientOptions = {}) {
 
     getMyStore(storeId: string): Promise<StoreMembership> {
       return requestJson<StoreMembership>("/api/stores/" + encodeURIComponent(storeId), { method: "GET" });
+    },
+
+    listAdminUsers(): Promise<AdminUser[]> {
+      return requestJson<AdminUser[]>("/api/admin/identity/users", { method: "GET" });
+    },
+
+    createAdminUser(request: CreateUserRequest): Promise<AdminUser> {
+      return requestJson<AdminUser>("/api/admin/identity/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request)
+      });
+    },
+
+    updateAdminUser(userId: string, request: UpdateUserRequest): Promise<AdminUser> {
+      return requestJson<AdminUser>("/api/admin/identity/users/" + encodeURIComponent(userId), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request)
+      });
+    },
+
+    replaceAdminUserRoles(userId: string, roles: Array<"CATALOG_ADMIN" | "CHAIN_ADMIN">): Promise<AdminUser> {
+      return requestJson<AdminUser>("/api/admin/identity/users/" + encodeURIComponent(userId) + "/roles", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(roles)
+      });
+    },
+
+    listAdminStores(): Promise<AdminStore[]> {
+      return requestJson<AdminStore[]>("/api/admin/stores", { method: "GET" });
+    },
+
+    createAdminStore(request: CreateStoreRequest): Promise<AdminStore> {
+      return requestJson<AdminStore>("/api/admin/stores", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request)
+      });
+    },
+
+    updateAdminStore(storeId: string, request: UpdateStoreRequest): Promise<AdminStore> {
+      return requestJson<AdminStore>("/api/admin/stores/" + encodeURIComponent(storeId), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request)
+      });
+    },
+
+    listAdminStoreMemberships(storeId: string): Promise<AdminMembership[]> {
+      return requestJson<AdminMembership[]>("/api/admin/stores/" + encodeURIComponent(storeId) + "/memberships", {
+        method: "GET"
+      });
+    },
+
+    upsertAdminStoreMembership(storeId: string, userId: string, request: MembershipRequest): Promise<AdminMembership> {
+      return requestJson<AdminMembership>(
+        "/api/admin/stores/" + encodeURIComponent(storeId) + "/memberships/" + encodeURIComponent(userId), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(request)
+        }
+      );
     },
 
     previewCatalogImport(file: Blob, filename?: string): Promise<CatalogImportPreview> {

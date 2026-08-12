@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Co.op Food KPH Identity and Catalog API
-  version: 0.3.0
-  description: Session identity, store membership, catalog preview, publication and current-version barcode lookup.
+  version: 0.4.0
+  description: Session identity, store provisioning, membership, catalog preview, publication and current-version barcode lookup.
 servers:
   - url: http://localhost:8080
 paths:
@@ -93,6 +93,229 @@ paths:
           description: Authentication required.
         '403':
           description: User is not a member of the requested store.
+  /api/admin/identity/users:
+    get:
+      operationId: listAdminUsers
+      summary: List users for chain administration
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Users visible to a CHAIN_ADMIN.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminUser'
+        '403':
+          description: CHAIN_ADMIN role required.
+    post:
+      operationId: createAdminUser
+      summary: Create an active or inactive user account
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '201':
+          description: User created; password is never returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+        '409':
+          description: Username already exists.
+  /api/admin/identity/users/{userId}:
+    patch:
+      operationId: updateAdminUser
+      summary: Update display name, password or active state
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+      responses:
+        '200':
+          description: Updated user without password material.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+        '404':
+          description: User does not exist.
+  /api/admin/identity/users/{userId}/roles:
+    put:
+      operationId: replaceAdminUserRoles
+      summary: Replace global catalog or chain roles
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: string
+                enum: [CATALOG_ADMIN, CHAIN_ADMIN]
+      responses:
+        '200':
+          description: Updated user roles.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+  /api/admin/stores:
+    get:
+      operationId: listAdminStores
+      summary: List stores for chain administration
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Stores visible to a CHAIN_ADMIN.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminStore'
+    post:
+      operationId: createAdminStore
+      summary: Create an active store
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStoreRequest'
+      responses:
+        '201':
+          description: Store created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminStore'
+        '409':
+          description: Store code already exists.
+  /api/admin/stores/{storeId}:
+    patch:
+      operationId: updateAdminStore
+      summary: Update store name or active state
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStoreRequest'
+      responses:
+        '200':
+          description: Updated store.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminStore'
+        '404':
+          description: Store does not exist.
+  /api/admin/stores/{storeId}/memberships:
+    get:
+      operationId: listAdminStoreMemberships
+      summary: List active and inactive memberships for a store
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Store memberships.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminMembership'
+        '404':
+          description: Store does not exist.
+  /api/admin/stores/{storeId}/memberships/{userId}:
+    put:
+      operationId: upsertAdminStoreMembership
+      summary: Create or update one store membership
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MembershipRequest'
+      responses:
+        '200':
+          description: Membership state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMembership'
+        '422':
+          description: Active membership targets an inactive user or store.
   /api/admin/catalog/imports/preview:
     post:
       operationId: previewCatalogImport
@@ -215,7 +438,7 @@ components:
           type: array
           items:
             type: string
-            enum: [EMPLOYEE, STORE_MANAGER, CATALOG_ADMIN, CHAIN_ADMIN]
+            enum: [CATALOG_ADMIN, CHAIN_ADMIN]
         memberships:
           type: array
           items:
@@ -234,6 +457,109 @@ components:
         role:
           type: string
           enum: [EMPLOYEE, STORE_MANAGER]
+    AdminUser:
+      type: object
+      required: [id, username, displayName, active, roles]
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        displayName:
+          type: string
+        active:
+          type: boolean
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [CATALOG_ADMIN, CHAIN_ADMIN]
+    CreateUserRequest:
+      type: object
+      required: [username, password, displayName, roles]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+          minLength: 12
+        displayName:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [CATALOG_ADMIN, CHAIN_ADMIN]
+    UpdateUserRequest:
+      type: object
+      properties:
+        displayName:
+          type: string
+        password:
+          type: string
+          format: password
+          minLength: 12
+        active:
+          type: boolean
+    AdminStore:
+      type: object
+      required: [id, storeCode, storeName, active]
+      properties:
+        id:
+          type: string
+          format: uuid
+        storeCode:
+          type: string
+        storeName:
+          type: string
+        active:
+          type: boolean
+    CreateStoreRequest:
+      type: object
+      required: [storeCode, storeName]
+      properties:
+        storeCode:
+          type: string
+        storeName:
+          type: string
+    UpdateStoreRequest:
+      type: object
+      properties:
+        storeName:
+          type: string
+        active:
+          type: boolean
+    MembershipRequest:
+      type: object
+      required: [role]
+      properties:
+        role:
+          type: string
+          enum: [EMPLOYEE, STORE_MANAGER]
+        active:
+          type: boolean
+          default: true
+    AdminMembership:
+      type: object
+      required: [userId, username, displayName, storeId, role, active]
+      properties:
+        userId:
+          type: string
+          format: uuid
+        username:
+          type: string
+        displayName:
+          type: string
+        storeId:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum: [EMPLOYEE, STORE_MANAGER]
+        active:
+          type: boolean
     CatalogImportPreview:
       type: object
       required: [batchId, filename, checksumSha256, batchStatus, rowCount, errorCount, warningCount, batchMessages, rows]

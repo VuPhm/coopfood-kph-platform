@@ -4,7 +4,7 @@ Cập nhật: 2026-08-12
 
 ## Giai đoạn
 
-`F3 — Identity và store isolation đang triển khai; F3-ID-01 đã hoàn tất`
+`F3 — Identity và store isolation hoàn tất; F3-ID-01 và F3-ID-02 đã hoàn tất`
 
 Repository mới đã được tách khỏi ứng dụng GitHub Pages hiện tại. Runtime F1 đã
 được scaffold và xác nhận local với Java 21/Spring Boot/Maven Wrapper, PostgreSQL
@@ -147,6 +147,16 @@ phải đọc chúng thành string exact. File thật không được đưa vào
   denial, cross-store denial, duplicate membership, logout, CSRF mutation và
   revoke membership trong session cũ. OpenAPI 0.3, generated client và Admin Web
   login gate đã được cập nhật; client build/type-check và static build pass.
+- F3-ID-02 đã hoàn tất: migration `V4` bổ sung `updated_at` cho membership và
+  append-only `audit_events`; boundary provisioning server-side cho user/store/
+  global role/membership chỉ mở cho `CHAIN_ADMIN`.
+- F3-ID-02 contract gồm create/update/deactivate, role replacement, membership
+  upsert/list, identifier bất biến, BCrypt password policy, active-target
+  validation và error contract; `CATALOG_ADMIN` bị chặn ở boundary provisioning.
+- F3-ID-02 evidence: backend `verify` pass 31 test trên PostgreSQL Testcontainers;
+  security HTTP tests khóa CSRF, role denial, inactive target, session revoke
+  sau deactivate và audit metadata không chứa password/session; OpenAPI 0.4,
+  generated client và docs check đã đồng bộ.
 - KPH UI chính bị gate cho tới khi screenshot tổng hợp được duyệt, date/KPH/
   image/Excel golden fixtures thành test chạy được. Feature nào cần cửa sổ sửa/
   duyệt hoặc override khẩn cấp vẫn bị gate tới khi policy đó được chốt.
