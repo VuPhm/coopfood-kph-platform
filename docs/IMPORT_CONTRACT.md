@@ -2,7 +2,7 @@
 
 ## Định dạng đầu vào hiện tại
 
-Workbook có một bảng với các header sau; importer trim khoảng trắng và so khớp
+CSV hoặc workbook XLSX có một bảng với các header sau; importer trim khoảng trắng và so khớp
 không phân biệt hoa thường nhưng không tự đoán cột không rõ nghĩa:
 
 | Header | Bắt buộc | Kiểu logic |
@@ -32,6 +32,10 @@ Upload → Parse → Normalize → Validate → Preview → Publish
 - Validate trả lỗi theo dòng và lỗi toàn batch.
 - Preview không làm thay đổi catalog published.
 - Publish chạy transaction và tạo `catalog_version` mới.
+
+Giới hạn mặc định của preview là 10 MiB cho file và 10.000 dòng dữ liệu (không
+tính header). Giới hạn phải được áp dụng trước khi staging; file hoặc batch vượt
+giới hạn bị từ chối và không tạo `catalog_version`.
 
 ## Validation
 

@@ -22,3 +22,22 @@ trong Git và ADR.
   whitespace, fixture requirement và intake manifest cho logo legacy chưa import.
 - Xác nhận F1 local bằng JDK 21 + OrbStack: Testcontainers/Flyway smoke test,
   PostgreSQL Compose và health/readiness đều pass.
+- Đóng F1 sau khi branch foundation được push lên GitHub và draft PR #1 pass
+  Docs check cùng Backend check trên GitHub Actions.
+- F2-CAT-01: thêm catalog/import persistence contract V2, constraint barcode active
+  và fixture CSV tổng hợp cho identifier exact, leading zero và barcode conflict.
+- F2-CAT-02 bước đầu: thêm CSV preview API, normalize/validation theo dòng và
+  manual smoke test happy path/conflict; chưa publish catalog.
+- F2-CAT-02 tiếp: thêm XLSX cell-type adapter, giữ identifier exact, chặn formula/
+  error/precision-loss và áp giới hạn file/dòng trước staging.
+- F2-CAT-03: thêm publish transaction idempotent theo batch và barcode lookup chỉ
+  đọc catalog current với trạng thái `found`/`not-found`.
+- F2-CAT-04: thêm generated TypeScript API client dùng chung và Admin Web handoff
+  tối thiểu cho upload → preview staging → publish; batch `REJECTED` không thể
+  publish từ UI.
+- F2-CAT-05: đóng catalog vertical slice sau khi backend verify 19 test, frontend/
+  docs checks và manual acceptance happy path, lookup `found`/`not-found` cùng
+  batch `REJECTED` đều pass bằng fixture tổng hợp.
+- F3-ID-01: thêm migration identity/store membership, Spring Security session và
+  CSRF, login/logout, role guard, tenant-aware store API, security tests, OpenAPI
+  client và Admin Web login gate; chưa có public registration hoặc SSO/MFA.

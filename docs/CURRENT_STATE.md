@@ -4,12 +4,14 @@ Cập nhật: 2026-08-12
 
 ## Giai đoạn
 
-`Foundation — repository và hợp đồng dự án`
+`F3 — Identity và store isolation đang triển khai; F3-ID-01 đã hoàn tất`
 
 Repository mới đã được tách khỏi ứng dụng GitHub Pages hiện tại. Runtime F1 đã
 được scaffold và xác nhận local với Java 21/Spring Boot/Maven Wrapper, PostgreSQL
-Compose, Flyway baseline và Testcontainers smoke test; chưa có environment cloud
-hoặc dữ liệu production.
+Compose, Flyway baseline và Testcontainers smoke test. Repository GitHub đã được
+tạo, branch foundation đã push và draft PR #1 đã pass cả Docs check lẫn Backend
+check với PostgreSQL Testcontainers; chưa có environment cloud hoặc dữ liệu
+production.
 
 Baseline legacy extraction F1 đã hoàn tất ở mức tài liệu từ nhánh
 `codex/deploy-single-pages`, commit
@@ -58,6 +60,11 @@ Baseline legacy extraction F1 đã hoàn tất ở mức tài liệu từ nhánh
 - Baseline Excel source đã inventory được 16 cột logic, layout ảnh mở rộng O:Q,
   sheet protection và formula-injection guard; mẫu nghiệp vụ approved vẫn cần
   được tạo bằng dữ liệu tổng hợp.
+- F3 dùng Spring Security cho HTTP/session/CSRF, BCryptPasswordEncoder cho
+  password hash và server-side HttpSession; SSO/MFA chưa được suy diễn.
+- Store identity được xác định từ session và membership phía backend. Role toàn
+  cục là `CATALOG_ADMIN`/`CHAIN_ADMIN`; membership theo store là
+  `EMPLOYEE`/`STORE_MANAGER`, không cho client tự chọn scope.
 
 ## Dữ liệu mẫu đã khảo sát
 
@@ -100,9 +107,46 @@ phải đọc chúng thành string exact. File thật không được đưa vào
 ## Gate và blocker
 
 - Không có blocker để tiếp tục foundation/catalog slice không chạm KPH UI.
-- Không còn blocker local cho F1. Repository hiện chưa có Git remote, nên workflow
-  GitHub Actions chưa có evidence chạy trên pull request; không được coi F1 hoàn
-  tất cho tới khi remote/PR được cấu hình và check pass.
+- F1 đã đạt evidence local và GitHub Actions trên draft PR #1: Docs check và
+  Backend check đều pass. Không còn blocker để bắt đầu F2 Catalog vertical slice.
+- F2-CAT-01 đã hoàn tất: migration `V2` tạo staging/import rows, catalog version,
+  supplier/product/barcode tables; PostgreSQL constraints giữ identifier dạng
+  text, một barcode active không thể trỏ hai product và chỉ có một version current.
+- Fixture CSV tổng hợp cho identifier exact, leading zero và barcode conflict đã
+  được thêm vào backend test resources; persistence contract test chạy trên
+  PostgreSQL Testcontainers.
+- Bản test tay đầu tiên đã chạy qua backend local: upload CSV hợp lệ trả
+  `VALIDATED` với 3 dòng; upload barcode conflict trả `REJECTED`; cả hai không
+  tạo `catalog_version`. Backend và PostgreSQL local đã được dừng sau kiểm tra.
+- F2-CAT-02 đã hoàn tất CSV/XLSX preview-staging: XLSX đọc theo cell type, giữ
+  identifier exact, chặn formula/error/precision-loss và áp giới hạn mặc định
+  10 MiB/10.000 dòng. OpenAPI preview đã cập nhật.
+- F2-CAT-03 đã hoàn tất publish/lookup contract: batch `VALIDATED` được publish
+  nguyên tử vào version current, retry cùng batch trả lại cùng version; lookup
+  chỉ đọc catalog current và trả `found`/`not-found`, không lộ staging.
+- F2-CAT-04 đã hoàn tất handoff frontend tối thiểu: client TypeScript được sinh
+  từ OpenAPI và dùng chung cho Admin Web/Store PWA; Admin Web đã có upload →
+  preview staging → publish, khóa publish với batch `REJECTED` và hiển thị lỗi
+  theo batch/dòng. Vite proxy local và build static đã được kiểm tra.
+- F2-CAT-05 đã hoàn tất acceptance closeout ngày 2026-08-12: `mvn verify` chạy
+  19 test với PostgreSQL Testcontainers và Flyway từ database trống; docs check,
+  generated client check, Admin Web type-check và static build đều pass.
+- Manual acceptance dùng fixture tổng hợp: batch hợp lệ 3 dòng giữ nguyên
+  leading zero, publish tạo đúng một catalog version và lookup trả một product;
+  barcode chưa có trả `not-found`. Batch conflict trả `REJECTED` với lỗi theo
+  dòng `BARCODE_CONFLICT`, và backend trả `409 BATCH_NOT_PUBLISHABLE` khi thử
+  publish trực tiếp. Vite Admin Web phục vụ entry point và proxy lookup thành
+  công.
+- F3-ID-01 đã hoàn tất: migration `V3` tạo users, global roles, stores và
+  store memberships với unique/active constraints; login/logout, session cookie,
+  CSRF và `/api/auth`/`/api/stores` contract đã có. `/api/admin/**` yêu cầu
+  `CATALOG_ADMIN`; catalog/stores yêu cầu authenticated; membership bị revoke
+  được reload từ database ở mỗi request.
+- F3-ID-01 evidence: full backend `verify` pass 27 tests trên PostgreSQL
+  Testcontainers; security tests khóa unauthenticated 401, employee/chain-admin
+  denial, cross-store denial, duplicate membership, logout, CSRF mutation và
+  revoke membership trong session cũ. OpenAPI 0.3, generated client và Admin Web
+  login gate đã được cập nhật; client build/type-check và static build pass.
 - KPH UI chính bị gate cho tới khi screenshot tổng hợp được duyệt, date/KPH/
   image/Excel golden fixtures thành test chạy được. Feature nào cần cửa sổ sửa/
   duyệt hoặc override khẩn cấp vẫn bị gate tới khi policy đó được chốt.

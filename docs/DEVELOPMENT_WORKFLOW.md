@@ -24,8 +24,25 @@ Các lệnh hoàn chỉnh khi F1 đóng sẽ bao gồm:
 - Chạy unit/integration/E2E.
 - Reset local database từ migration + synthetic seed.
 
-Store PWA/Admin Web, reset seed và E2E sẽ được document khi module tương ứng được
-scaffold; chúng chưa thuộc F1 slice hiện tại.
+## Chạy Admin Web catalog slice
+
+F2-CAT-04 dùng npm workspaces và client TypeScript sinh từ OpenAPI. Từ root,
+sau khi backend local đang chạy:
+
+```bash
+npm install
+npm run generate:api-client
+npm run --workspace apps/admin-web dev
+```
+
+Mở `http://localhost:5173`; Vite proxy `/api` tới backend ở port 8080. Build
+static assets bằng `npm run build:admin`. Không coi dữ liệu preview là catalog
+published: UI chỉ bật publish cho batch `VALIDATED`, còn backend vẫn tái kiểm
+tra trạng thái và tính toàn vẹn staging.
+
+Store PWA, reset seed và E2E sẽ được document khi các module tương ứng được
+scaffold; Admin Web catalog slice đã có hướng dẫn ở trên, còn màn hình KPH chính
+vẫn chưa thuộc phạm vi F2.
 
 ## Workflow hằng ngày
 

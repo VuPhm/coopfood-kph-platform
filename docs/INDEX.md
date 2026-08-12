@@ -13,6 +13,7 @@
 - [Project charter](PROJECT_CHARTER.md)
 - [Luật nghiệp vụ](DOMAIN_RULES.md)
 - [Hợp đồng import catalog](IMPORT_CONTRACT.md)
+- [OpenAPI catalog preview](api/catalog-import-preview.openapi.yaml)
 - [Mô hình dữ liệu](DATA_MODEL.md)
 - [Khai thác và migration legacy](LEGACY_MIGRATION.md)
 - [UI DNA legacy](legacy/UI_DNA.md)

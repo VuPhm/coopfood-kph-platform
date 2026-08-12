@@ -10,12 +10,14 @@ chuỗi.
 
 ## Trạng thái
 
-- Giai đoạn: `Foundation / chưa scaffold runtime`.
-- Mục tiêu gần nhất: F1 executable foundation; F2 tiếp theo là import catalog →
-  publish → lookup barcode trả đúng `0 hoặc 1` sản phẩm.
+- Giai đoạn: `F3 Identity và store isolation đang triển khai`; F3-ID-01 đã có
+  identity/session/membership contract và security evidence.
+- Mục tiêu gần nhất: F3-ID-02 chốt provisioning user, store và membership ở
+  backend với audit-safe authorization.
 - Backend runtime: Java 21, Spring Boot 4.1.0, Maven Wrapper 3.9.16; modular
   monolith + PostgreSQL.
-- Frontend dự kiến: Store PWA và Admin Web trong cùng monorepo.
+- Frontend: Store PWA và Admin Web trong cùng monorepo; API client dùng chung sinh
+  từ OpenAPI.
 - Chưa có môi trường production hoặc dữ liệu thật trong repository.
 - Baseline UI/behavior legacy đã được khai thác read-only từ `tool-kph`; fixture
   và screenshot approval vẫn là gate trước KPH UI. Xem

@@ -3,73 +3,64 @@
 Chỉ duy trì một milestone đang hoạt động. Khi milestone hoàn tất, chuyển kết quả
 sang `CURRENT_STATE.md`, cập nhật roadmap rồi thay nội dung file này.
 
-## Milestone F1 — Executable foundation
+## Milestone F3 — Identity và store isolation
 
 ### Mục tiêu
 
-Từ một checkout sạch, chạy được backend + PostgreSQL cục bộ, áp dụng migration,
-kiểm tra health endpoint và chạy test tự động trong CI.
+Xây nền tảng tài khoản, phiên đăng nhập, role và store membership để mọi request
+KPH/catalog về sau được backend xác định đúng danh tính và cửa hàng, không có
+đường truy cập chéo tenant.
+
+### Đã hoàn tất trong milestone
+
+- F2 Catalog đã hoàn tất. Kết quả và evidence được chuyển vào
+  `docs/CURRENT_STATE.md`; không còn task catalog mở trong milestone hiện tại.
+- F3-ID-01: migration identity/store membership, Spring Security session/CSRF,
+  login/logout, role guard, store contract, revoke refresh và security matrix đã
+  pass; OpenAPI/generated client và Admin Web login gate đã đồng bộ.
+
+### Task cộng tác kế tiếp
+
+**F3-ID-02 — user/store provisioning contract.** Chốt boundary quản trị để tạo,
+  vô hiệu hóa và cập nhật user, store, global role và membership; thêm audit-safe
+  validation và test matrix cho các thay đổi quyền. Chưa mở public registration,
+  SSO/MFA hoặc nối mutation KPH trước khi policy provisioning được khóa.
+
+Không mở rộng sang KPH UI, ảnh, offline sync hoặc production infrastructure trong
+task này. `STORE_MANAGER` đúng membership vẫn là authority tạm thời duy nhất cho
+các thao tác KPH theo ADR-0006; `CHAIN_ADMIN` không có bypass ngầm.
 
 ### Phạm vi
 
-- Áp dụng ADR-0005: Java 21, Spring Boot 4.1.0 và Maven Wrapper 3.9.16.
-- Scaffold backend theo package-by-feature.
-- Docker Compose chỉ cho PostgreSQL và object storage local nếu thật sự cần ở
-  slice đầu.
-- Flyway baseline.
-- Health/readiness endpoint.
-- Testcontainers smoke test.
-- CI build/test.
-- `.env.example`, không có secret thật.
-- Khởi tạo workstream legacy extraction: UI DNA, behavior inventory, screen map
-  và kế hoạch golden fixtures từ repo `tool-kph` ở chế độ read-only.
-- Duyệt baseline extraction hiện có, giữ trace ID vào test/acceptance criteria và
-  không bắt đầu KPH UI khi golden gate còn mở.
+- Migration và module `identity`/`stores` theo package-by-feature.
+- User, role, store và membership với identifier bất biến, trạng thái active và
+  constraint membership không trùng.
+- Session cookie an toàn, logout và boundary xác thực ở HTTP.
+- Authorization decision thuần cho membership hiện tại; không tin store identity
+  từ client khi xử lý dữ liệu tenant.
+- Security matrix tối thiểu cho user × role × store × action, gồm request thiếu
+  membership và cross-store access.
 
 ### Ngoài phạm vi
 
-- UI hoàn chỉnh.
-- Auth người dùng.
-- Import XLSX.
-- Offline sync.
-- Production infrastructure.
+- KPH UI, ngày/hạn lùi, ảnh và Excel output nghiệp vụ.
+- Offline sync và production infrastructure.
+- SSO/MFA và policy retention chính thức; nếu cần sẽ tạo ADR riêng.
 
 ### Acceptance criteria
 
-- Một lệnh documented dựng dependency local.
-- Một lệnh documented chạy backend.
-- Migration chạy được từ database trống.
-- Test kết nối PostgreSQL thật qua Testcontainers thành công.
-- CI chạy trên pull request.
-- Tài liệu setup có thể được một người khác thực hiện mà không hỏi tác giả.
-- Có inventory UI/behavior đủ để làm gate trước khi xây lại màn hình KPH.
-- Có source provenance, screen map và fixture matrix tổng hợp; không chứa dữ liệu
-  thật, ảnh cá nhân hoặc bundle legacy.
-- Các khác biệt giữa login/store membership mới và local profile legacy được mô
-  tả rõ, gồm policy tạm thời chỉ CHT đúng membership được sửa/duyệt/vô hiệu hóa;
-  không tự suy diễn cửa sổ thời gian hoặc override.
+- Migration áp dụng được từ database trống và session không chứa secret nhạy cảm.
+- Request không xác thực bị từ chối; user đúng membership chỉ thấy store được
+  phép, còn cross-store read/write bị từ chối ở backend.
+- Role/action matrix khóa việc `STORE_MANAGER` đúng membership là authority KPH
+  tạm thời; `CHAIN_ADMIN` không tự động bypass các thao tác KPH.
+- Logout vô hiệu hóa session; cookie có thuộc tính bảo mật phù hợp môi trường.
+- Unit/integration/security tests và docs check pass; không log password, session
+  hoặc dữ liệu cá nhân đầy đủ.
 
-### Trạng thái workstream legacy
+### Quyết định cần giữ nguyên
 
-- Hoàn tất baseline tài liệu: `UI_DNA`, `BEHAVIOR_INVENTORY`, `SCREEN_MAP` và
-  `GOLDEN_FIXTURES_PLAN`.
-- Backend runtime đã dùng Maven Surefire/JUnit + Testcontainers; còn lại trong F1
-  là review/approval inventory và lên evidence screenshot tổng hợp, chưa tạo KPH UI.
-
-### Xác nhận còn lại để đóng F1
-
-Xác nhận local đã pass ngày 2026-08-12 bằng JDK 21 + OrbStack: Maven `verify`,
-Compose PostgreSQL healthy và health/readiness local `UP`. Repository chưa có Git
-remote; bước còn lại là cấu hình remote/push một PR
-để workflow `backend-check.yml` chạy thật. Nếu pass, cập nhật trạng thái/README
-rồi chỉ thêm CI validation/architecture test thật sự cần để đóng F1; không chọn UI
-framework, auth dependency, object storage hay catalog schema trước quyết định
-liên quan.
-
-### Bước ngay sau F1
-
-F2: Catalog vertical slice — import preview/publish và lookup barcode `0 hoặc 1`.
-F2 phải dùng catalog fixtures trong golden plan, định nghĩa rõ state scan
-`found/not-found/error`; `not-found` phải cho quét lại hoặc fallback manual có cờ
-`NOT_FOUND` và giữ scanner/manual-input affordance đã inventory. Chưa mở rộng thành
-KPH UI khi F4 gate chưa đạt.
+- Store identity được quyết định từ session và membership ở backend, không từ
+  payload client.
+- `STORE_MANAGER` đúng membership là role KPH authority tạm thời duy nhất.
+- SSO/MFA chưa được suy diễn; cần ADR trước khi mở rộng auth policy.

@@ -17,6 +17,10 @@ Roadmap là định hướng, không phải trạng thái. Trạng thái thật 
 
 ## F2 — Catalog vertical slice
 
+Trạng thái: hoàn tất ngày 2026-08-12. Backend, migration, contract tests,
+generated API client, Admin Web handoff và manual acceptance evidence đã được
+đóng; chi tiết nằm trong `docs/CURRENT_STATE.md`.
+
 - Import XLSX preview.
 - Validation theo dòng và theo batch.
 - Publish catalog nguyên tử.
@@ -29,6 +33,10 @@ Roadmap là định hướng, không phải trạng thái. Trạng thái thật 
   fallback manual có cờ `NOT_FOUND`.
 
 ## F3 — Identity và store isolation
+
+Trạng thái: đang triển khai; F3-ID-01 (identity/store membership contract) đã
+hoàn tất ngày 2026-08-12. Provisioning user/store/membership và các policy auth
+còn lại chưa đóng.
 
 - Tài khoản, vai trò, membership cửa hàng.
 - Session/cookie security.
