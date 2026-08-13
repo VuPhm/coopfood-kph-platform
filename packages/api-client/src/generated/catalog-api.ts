@@ -144,6 +144,7 @@ export interface KphCreateRequest {
   manualProductName?: string;
   manualSupplierName?: string;
   note?: string;
+  photoLastModified?: Array<string | null>;
 }
 
 export interface KphRecordResponse {
@@ -169,6 +170,11 @@ export interface KphRecordResponse {
   actorName: string;
   photoCount: number;
   createdAt: string;
+}
+
+export interface KphInvalidationRequest {
+  recordIds: string[];
+  reason: string;
 }
 
 export interface CatalogApiClientOptions {
@@ -360,6 +366,13 @@ export function createCatalogApiClient(options: CatalogApiClientOptions = {}) {
       photos.forEach((photo) => form.append("photos", photo, photo.name));
       return requestJson<KphRecordResponse>(
         "/api/stores/" + encodeURIComponent(storeId) + "/kph", { method: "POST", body: form }
+      );
+    },
+
+    invalidateKphRecords(storeId: string, request: KphInvalidationRequest): Promise<KphRecordResponse[]> {
+      return requestJson<KphRecordResponse[]>(
+        "/api/stores/" + encodeURIComponent(storeId) + "/kph/invalidate",
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request) }
       );
     },
 

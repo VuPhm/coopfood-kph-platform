@@ -23,6 +23,12 @@ public class KphException extends RuntimeException {
 		this.status = status;
 	}
 
+	public KphException(String code, HttpStatus status, String message, Throwable cause) {
+		super(message, cause);
+		this.code = code;
+		this.status = status;
+	}
+
 	public String code() { return code; }
 
 	public HttpStatus status() { return status; }

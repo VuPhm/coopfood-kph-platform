@@ -57,6 +57,13 @@ public class KphRepository {
 			storeId);
 	}
 
+	public int invalidate(UUID storeId, UUID recordId, Instant updatedAt) {
+		return jdbcTemplate.update(
+			"UPDATE kph_records SET lifecycle_state = 'INVALIDATED', updated_at = ? "
+					+ "WHERE id = ? AND store_id = ? AND lifecycle_state = 'SUBMITTED'",
+			Timestamp.from(updatedAt), recordId, storeId);
+	}
+
 	public record KphRecord(UUID id, UUID storeId, UUID createdBy, KphType type, LocalDate detectedDate,
 		BigDecimal quantity, KphUnit unit, String conditionCode, String conditionDetail, String resolutionCode,
 		String resolutionDetail, String scannedBarcode, CatalogLookupStatus catalogLookupStatus, UUID catalogProductId,

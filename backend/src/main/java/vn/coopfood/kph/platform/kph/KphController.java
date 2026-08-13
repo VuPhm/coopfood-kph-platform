@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -42,6 +43,12 @@ public class KphController {
 		} catch (tools.jackson.core.JacksonException exception) {
 			throw new KphException("KPH_PAYLOAD_INVALID", "Payload phiếu KPH không hợp lệ", exception);
 		}
+	}
+
+	@PostMapping(path = "/invalidate", consumes = MediaType.APPLICATION_JSON_VALUE)
+	public List<KphService.KphResponse> invalidate(@PathVariable UUID storeId,
+		@AuthenticationPrincipal AuthenticatedUser actor, @RequestBody KphService.InvalidateKphRequest request) {
+		return service.invalidate(storeId, actor, request);
 	}
 
 	@GetMapping("/{recordId}/photos/{ordinal}")
