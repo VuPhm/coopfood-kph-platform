@@ -3,15 +3,20 @@ package vn.coopfood.kph.platform.kph;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.databind.ObjectMapper;
 import vn.coopfood.kph.platform.catalog.lookup.CatalogLookupResponse;
 import vn.coopfood.kph.platform.catalog.lookup.CatalogLookupService;
 import vn.coopfood.kph.platform.identity.AuthenticatedUser;
+import vn.coopfood.kph.platform.identity.Role;
 
 @Service
 public class KphService {
@@ -20,15 +25,17 @@ public class KphService {
 	private final KphRepository repository;
 	private final CatalogLookupService catalogLookupService;
 	private final PrivatePhotoStorage photoStorage;
+	private final ObjectMapper objectMapper;
 	private final vn.coopfood.kph.platform.domain.kph.KphFieldPolicy fieldPolicy =
 		new vn.coopfood.kph.platform.domain.kph.KphFieldPolicy();
 
 	public KphService(JdbcTemplate jdbcTemplate, KphRepository repository, CatalogLookupService catalogLookupService,
-		PrivatePhotoStorage photoStorage) {
+		PrivatePhotoStorage photoStorage, ObjectMapper objectMapper) {
 		this.jdbcTemplate = jdbcTemplate;
 		this.repository = repository;
 		this.catalogLookupService = catalogLookupService;
 		this.photoStorage = photoStorage;
+		this.objectMapper = objectMapper;
 	}
 
 	@Transactional
@@ -49,6 +56,10 @@ public class KphService {
 			snapshot.supplierCode(), snapshot.supplierName(), blankToNull(request.note()), KphRepository.LifecycleState.SUBMITTED,
 			now, now);
 		repository.insert(record);
+		jdbcTemplate.update(
+			"INSERT INTO kph_status_history (id, kph_record_id, from_state, to_state, changed_by, changed_at) "
+					+ "VALUES (?, ?, NULL, 'SUBMITTED', ?, ?)",
+			UUID.randomUUID(), id, actor.id(), java.sql.Timestamp.from(now));
 		for (int index = 0; index < photos.size(); index++) {
 			PrivatePhotoStorage.StoredPhoto stored = photoStorage.store(id, index + 1, photos.get(index), storeCode, storeName);
 			jdbcTemplate.update(
@@ -68,6 +79,53 @@ public class KphService {
 		String storeName = storeName(storeId);
 		return repository.listForStore(storeId).stream().map(record -> toResponse(record, photoCount(record.id()), storeCode,
 			storeName, displayName(record.createdBy()))).toList();
+	}
+
+	@Transactional
+	public List<KphResponse> invalidate(UUID storeId, AuthenticatedUser actor, InvalidateKphRequest request) {
+		if (!canManage(storeId, actor)) {
+			throw new KphException("KPH_MANAGER_REQUIRED", org.springframework.http.HttpStatus.FORBIDDEN,
+				"Chỉ cửa hàng trưởng đúng membership mới được vô hiệu hóa phiếu");
+		}
+		if (request == null || request.recordIds() == null || request.recordIds().isEmpty()) {
+			throw new KphException("KPH_RECORDS_REQUIRED", "Cần chọn ít nhất một phiếu KPH");
+		}
+		String reason = request.reason() == null ? "" : request.reason().trim();
+		if (reason.isEmpty()) throw new KphException("KPH_INVALIDATION_REASON_REQUIRED", "Cần nhập lý do vô hiệu hóa phiếu KPH");
+		List<UUID> recordIds = new LinkedHashSet<>(request.recordIds()).stream().toList();
+		List<KphRepository.KphRecord> current = repository.listForStore(storeId).stream()
+			.filter(record -> recordIds.contains(record.id())).toList();
+		if (current.size() != recordIds.size()) {
+			throw new KphException("KPH_NOT_FOUND", org.springframework.http.HttpStatus.NOT_FOUND,
+				"Không tìm thấy một hoặc nhiều phiếu KPH trong cửa hàng");
+		}
+		if (current.stream().anyMatch(record -> record.lifecycleState() != KphRepository.LifecycleState.SUBMITTED)) {
+			throw new KphException("KPH_ALREADY_INVALIDATED", org.springframework.http.HttpStatus.CONFLICT,
+				"Một hoặc nhiều phiếu KPH đã được vô hiệu hóa");
+		}
+		Instant now = Instant.now();
+		String metadata = auditMetadata(reason);
+		for (KphRepository.KphRecord record : current) {
+			if (repository.invalidate(storeId, record.id(), now) != 1) {
+				throw new KphException("KPH_INVALIDATION_CONFLICT", org.springframework.http.HttpStatus.CONFLICT,
+					"Phiếu KPH vừa thay đổi, vui lòng tải lại danh sách");
+			}
+			jdbcTemplate.update(
+				"INSERT INTO audit_events (id, actor_user_id, action, target_type, target_id, store_id, metadata, occurred_at) "
+						+ "VALUES (?, ?, 'KPH_INVALIDATED', 'KPH_RECORD', ?, ?, ?::jsonb, ?)",
+				UUID.randomUUID(), actor.id(), record.id(), storeId, metadata, java.sql.Timestamp.from(now));
+			jdbcTemplate.update(
+				"INSERT INTO kph_status_history (id, kph_record_id, from_state, to_state, changed_by, reason, changed_at) "
+						+ "VALUES (?, ?, 'SUBMITTED', 'INVALIDATED', ?, ?, ?)",
+				UUID.randomUUID(), record.id(), actor.id(), reason, java.sql.Timestamp.from(now));
+		}
+		Map<UUID, KphRepository.KphRecord> updated = new HashMap<>();
+		repository.listForStore(storeId).stream().filter(record -> recordIds.contains(record.id()))
+			.forEach(record -> updated.put(record.id(), record));
+		return recordIds.stream().map(updated::get)
+			.map(record -> toResponse(record, photoCount(record.id()), storeCode(storeId), storeName(storeId),
+				displayName(record.createdBy())))
+			.toList();
 	}
 
 	public PhotoResource photo(UUID storeId, UUID recordId, int ordinal, AuthenticatedUser actor) {
@@ -132,6 +190,20 @@ public class KphService {
 		}
 	}
 
+	private boolean canManage(UUID storeId, AuthenticatedUser actor) {
+		return actor != null && actor.memberships().stream()
+			.anyMatch(membership -> membership.storeId().equals(storeId) && membership.role() == Role.STORE_MANAGER);
+	}
+
+	private String auditMetadata(String reason) {
+		try {
+			return objectMapper.writeValueAsString(Map.of("reason", reason, "from", "SUBMITTED", "to", "INVALIDATED"));
+		} catch (tools.jackson.core.JacksonException exception) {
+			throw new KphException("KPH_AUDIT_FAILED", org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR,
+				"Không thể ghi audit phiếu KPH", exception);
+		}
+	}
+
 	private vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Condition condition(CreateKphRequest request) {
 		return request.condition();
 	}
@@ -164,6 +236,9 @@ public class KphService {
 		String conditionDetail, vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Resolution resolution,
 		String resolutionDetail, String barcode, String manualSkuCode, String manualProductName, String manualSupplierName,
 		String note) {
+	}
+
+	public record InvalidateKphRequest(List<UUID> recordIds, String reason) {
 	}
 
 	public record KphResponse(UUID id, KphRepository.KphType type, LocalDate detectedDate, BigDecimal quantity,

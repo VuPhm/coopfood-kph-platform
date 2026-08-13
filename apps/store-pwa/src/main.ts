@@ -29,6 +29,13 @@ const countTpcn = $("#count-tpcn");
 const countTpts = $("#count-tpts");
 const selectedCount = $("#selected-count");
 const selectAll = $("#select-all") as HTMLInputElement;
+const invalidateButton = $("#invalidate-kph") as HTMLButtonElement;
+const invalidateBackdrop = $("#invalidate-backdrop");
+const invalidateForm = $("#invalidate-form") as HTMLFormElement;
+const invalidateReason = $("#invalidate-reason") as HTMLTextAreaElement;
+const invalidateSummary = $("#invalidate-summary");
+const invalidateStatus = $("#invalidate-status");
+const invalidateSubmit = $("#invalidate-submit") as HTMLButtonElement;
 const emptyState = $("#empty-state");
 const recordTableBody = $("#record-table-body");
 const recordList = $("#record-list");
@@ -103,6 +110,11 @@ recordTableBody.addEventListener("change", toggleRecordSelection);
 recordList.addEventListener("change", toggleRecordSelection);
 recordList.addEventListener("click", handleRecordClick);
 recordTableBody.addEventListener("click", handleRecordClick);
+invalidateButton.addEventListener("click", openInvalidationModal);
+$("#close-invalidate").addEventListener("click", closeInvalidationModal);
+$("#cancel-invalidate").addEventListener("click", closeInvalidationModal);
+invalidateBackdrop.addEventListener("click", (event) => { if (event.target === invalidateBackdrop) closeInvalidationModal(); });
+invalidateForm.addEventListener("submit", submitInvalidation);
 datePickerButton.addEventListener("click", openDatePicker);
 datePickerNative.addEventListener("change", applyPickedDate);
 $("#close-image").addEventListener("click", closeImage);
@@ -151,6 +163,9 @@ function renderRecords(): void {
   countTpcn.textContent = String(records.filter((record) => record.type === "TPCN").length);
   countTpts.textContent = String(records.filter((record) => record.type === "TPTS").length);
   selectedCount.textContent = `${selectedVisible.length} phiếu được chọn`;
+  const canInvalidate = currentStore?.role === "STORE_MANAGER" && selectedVisible.length > 0
+    && selectedVisible.every((record) => record.lifecycleState === "SUBMITTED");
+  invalidateButton.disabled = !canInvalidate;
   selectAll.checked = visibleRecords.length > 0 && selectedVisible.length === visibleRecords.length;
   emptyState.classList.toggle("hidden", visibleRecords.length > 0);
   $("#type-tpcn").classList.toggle("active", currentType === "TPCN");
@@ -169,7 +184,7 @@ function renderTableRecord(record: KphRecordResponse): string {
     <td><strong>${escapeHtml(record.snapshotSkuCode ?? record.barcode ?? "—")}</strong><small>${escapeHtml(record.snapshotProductName ?? "Hàng hóa nhập tay")}</small></td>
     <td>${escapeHtml(record.snapshotSupplierName ?? "—")}</td><td><strong>${record.quantity} ${escapeHtml(record.unit)}</strong></td>
     <td><span class="status-chip condition-chip">${escapeHtml(record.conditionDetail || record.condition)}</span></td>
-    <td><span class="status-chip resolution-chip">${escapeHtml(record.resolutionDetail || record.resolution)}</span></td>
+    <td><span class="status-chip resolution-chip">${escapeHtml(record.resolutionDetail || record.resolution)}</span>${lifecycleLabel(record)}</td>
     <td>${image}</td></tr>`;
 }
 
@@ -179,7 +194,11 @@ function renderMobileRecord(record: KphRecordResponse): string {
   return `<article class="record-card ${selectedRecordIds.has(record.id) ? "is-selected" : ""}">
     <div class="record-card__header"><label><input type="checkbox" data-select-id="${escapeHtml(record.id)}" ${selectedRecordIds.has(record.id) ? "checked" : ""} /><span class="sr-only">Chọn phiếu</span></label><span class="type-pill ${record.type.toLowerCase()}">${escapeHtml(kphTypeShortLabel(record.type))}</span><time>${escapeHtml(formatApiDate(record.detectedDate))}</time></div>
     <div class="record-card__body"><div class="record-image">${image}</div><div><h3>${escapeHtml(record.snapshotProductName ?? "Hàng hóa nhập tay")}</h3><p class="muted">${escapeHtml(record.snapshotSkuCode ?? record.barcode ?? "Chưa có mã")} · ${escapeHtml(lookup)}</p><div class="record-meta"><span>${escapeHtml(record.conditionDetail || record.condition)}</span><span>${escapeHtml(record.resolutionDetail || record.resolution)}</span><strong>${record.quantity} ${escapeHtml(record.unit)}</strong></div></div></div>
-    <p class="muted small">${escapeHtml(record.actorName)} · ${record.photoCount} ảnh · ${escapeHtml(record.storeCode)}</p></article>`;
+    <p class="muted small">${escapeHtml(record.actorName)} · ${record.photoCount} ảnh · ${escapeHtml(record.storeCode)} ${lifecycleLabel(record)}</p></article>`;
+}
+
+function lifecycleLabel(record: KphRecordResponse): string {
+  return record.lifecycleState === "INVALIDATED" ? `<span class="lifecycle-label">Đã vô hiệu hóa</span>` : "";
 }
 
 function photoImage(record: KphRecordResponse, className: string): string {
@@ -205,6 +224,38 @@ function toggleRecordSelection(event: Event): void {
 function handleRecordClick(event: Event): void {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-image-url]");
   if (button?.dataset.imageUrl) openImage(button.dataset.imageUrl, button);
+}
+
+function openInvalidationModal(): void {
+  if (!currentStore) return;
+  const ids = records.filter((record) => record.type === currentType && selectedRecordIds.has(record.id))
+    .filter((record) => record.lifecycleState === "SUBMITTED").map((record) => record.id);
+  if (ids.length === 0) return;
+  activeTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : invalidateButton;
+  invalidateSummary.textContent = `${ids.length} phiếu ${kphTypeLabel(currentType)} tại ${currentStore.storeName} sẽ được chuyển sang trạng thái vô hiệu hóa.`;
+  invalidateReason.value = "";
+  setStatus(invalidateStatus, "Lý do sẽ được ghi vào audit của từng phiếu.");
+  invalidateBackdrop.classList.remove("hidden");
+  document.body.classList.add("modal-open");
+  window.setTimeout(() => invalidateReason.focus(), 0);
+}
+
+async function submitInvalidation(event: SubmitEvent): Promise<void> {
+  event.preventDefault();
+  if (!currentStore) return;
+  const recordIds = records.filter((record) => record.type === currentType && selectedRecordIds.has(record.id))
+    .filter((record) => record.lifecycleState === "SUBMITTED").map((record) => record.id);
+  const reason = invalidateReason.value.trim();
+  if (recordIds.length === 0 || !reason) { setStatus(invalidateStatus, "Chọn phiếu còn hiệu lực và nhập lý do.", "error"); return; }
+  busy(invalidateSubmit, true, "Đang cập nhật…");
+  setStatus(invalidateStatus, "Đang ghi trạng thái và audit…");
+  try {
+    await api.invalidateKphRecords(currentStore.storeId, { recordIds, reason });
+    selectedRecordIds.clear();
+    closeInvalidationModal();
+    await loadRecords();
+  } catch (error) { setStatus(invalidateStatus, formatError(error), "error"); }
+  finally { busy(invalidateSubmit, false, "Vô hiệu hóa"); }
 }
 
 function openModal(type: KphType): void {
@@ -347,13 +398,22 @@ function closeModal(): void {
   activeTrigger?.focus();
 }
 
+function closeInvalidationModal(): void {
+  if (invalidateBackdrop.classList.contains("hidden")) return;
+  invalidateBackdrop.classList.add("hidden");
+  if (modalBackdrop.classList.contains("hidden") && imageBackdrop.classList.contains("hidden")) document.body.classList.remove("modal-open");
+  activeTrigger?.focus();
+}
+
 function handleGlobalKeys(event: KeyboardEvent): void {
   if (event.key === "Escape") {
     if (!imageBackdrop.classList.contains("hidden")) closeImage();
     else if (!datePickerPopover.classList.contains("hidden")) { datePickerPopover.classList.add("hidden"); datePickerButton.focus(); }
+    else if (!invalidateBackdrop.classList.contains("hidden")) closeInvalidationModal();
     else closeModal();
   }
   if (event.key === "Tab" && !modalBackdrop.classList.contains("hidden")) trapFocus(event, modal);
+  if (event.key === "Tab" && !invalidateBackdrop.classList.contains("hidden")) trapFocus(event, $("#invalidate-modal"));
 }
 
 function trapFocus(event: KeyboardEvent, container: HTMLElement): void {

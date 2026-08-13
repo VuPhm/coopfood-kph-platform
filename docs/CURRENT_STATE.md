@@ -193,10 +193,11 @@ phải đọc chúng thành string exact. File thật không được đưa vào
   có chủ đích: hai entry rõ loại, tab/count/selection theo loại, table desktop/
   card mobile, modal sectioned, trigger lịch riêng, preview/lightbox ảnh, focus
   trap/restore và Escape nhất quán. Synthetic seed bật bằng `KPH_DEMO_SEED=true`.
-- Selection hiện là affordance review danh sách; export và vô hiệu hóa vẫn bị
-  disabled minh bạch vì chưa có workflow/backend contract trong slice online.
-  Không mô phỏng hard delete hoặc export client-only để tạo parity giả.
-- Evidence: `KphOnlineHttpTests` pass 3 test trên PostgreSQL Testcontainers;
+- Selection hiện là affordance review danh sách; export vẫn disabled minh bạch vì
+  chưa có workflow/backend contract. Invalidation đã được mở ở F4-KPH-02 với
+  manager guard, reason và audit; không mô phỏng hard delete hoặc export
+  client-only để tạo parity giả.
+- Evidence: `KphOnlineHttpTests` pass 4 test trên PostgreSQL Testcontainers;
   manual browser smoke pass login → lookup → form matrix → JPEG upload → save →
   stamped private photo/list. F4-KPH-02 bổ sung Store PWA presentation test
   (label enum-safe, `dd/mm/yyyy` và business timezone), type-check/static build,
@@ -205,5 +206,14 @@ phải đọc chúng thành string exact. File thật không được đưa vào
   screenshot review vẫn `pending-product-review`. `npm run test:store`,
   `npm run check:store` và `npm run build:store` pass.
 - ADR-0010 ghi rõ demo slice không đồng nghĩa screenshot product review đã
-  approved. Offline sync, camera scanner thật, Excel export và
-  approval/invalidation vẫn là phần tiếp theo.
+  approved. Offline sync, camera scanner thật, Excel export và approval đầy đủ
+  vẫn là phần tiếp theo; invalidation đã có contract riêng trong F4-KPH-02.
+- F4-KPH-02 lifecycle slice đã hoàn tất phần vô hiệu hóa: migration `V6` thêm
+  `kph_status_history`; `POST /api/stores/{storeId}/kph/invalidate` nhận nhiều
+  phiếu cùng loại, kiểm tra `STORE_MANAGER` đúng membership, yêu cầu reason,
+  cập nhật atomic từ `SUBMITTED` sang `INVALIDATED` và ghi cả audit JSONB lẫn
+  status history. Store PWA có modal reason, focus/Escape và hiển thị trạng thái;
+  generated client/OpenAPI đã đồng bộ. `KphOnlineHttpTests` pass 4 test trên
+  database sạch/Testcontainers, gồm role denial, reason bắt buộc, audit và
+  retry conflict. Excel export vẫn chưa triển khai; screenshot product review
+  vẫn `pending-product-review`.

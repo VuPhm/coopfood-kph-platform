@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -15,6 +16,8 @@ import java.io.ByteArrayOutputStream;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import javax.imageio.ImageIO;
 import jakarta.servlet.http.Cookie;
@@ -62,6 +65,8 @@ class KphOnlineHttpTests {
 
 	@BeforeEach
 	void cleanAndSeed() {
+		jdbcTemplate.update("DELETE FROM kph_status_history");
+		jdbcTemplate.update("DELETE FROM audit_events");
 		jdbcTemplate.update("DELETE FROM kph_photos");
 		jdbcTemplate.update("DELETE FROM kph_records");
 		jdbcTemplate.update("DELETE FROM product_barcodes");
@@ -77,12 +82,16 @@ class KphOnlineHttpTests {
 		Timestamp now = Timestamp.from(Instant.now());
 		jdbcTemplate.update("INSERT INTO app_users (id, username, password_hash, display_name, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
 			USER_ID, "manager", passwordEncoder.encode("manager-password"), "Người quản lý", now, now);
+		jdbcTemplate.update("INSERT INTO app_users (id, username, password_hash, display_name, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+			EMPLOYEE_ID, "employee", passwordEncoder.encode("employee-password"), "Nhân viên", now, now);
 		jdbcTemplate.update("INSERT INTO stores (id, store_code, store_name, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
 			STORE_ID, "CF-TEST-001", "Cửa hàng test", now, now);
 		jdbcTemplate.update("INSERT INTO stores (id, store_code, store_name, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
 			OTHER_STORE_ID, "CF-TEST-002", "Cửa hàng khác", now, now);
 		jdbcTemplate.update("INSERT INTO store_memberships (user_id, store_id, role, created_at, updated_at) VALUES (?, ?, 'STORE_MANAGER', ?, ?)",
 			USER_ID, STORE_ID, now, now);
+		jdbcTemplate.update("INSERT INTO store_memberships (user_id, store_id, role, created_at, updated_at) VALUES (?, ?, 'EMPLOYEE', ?, ?)",
+			EMPLOYEE_ID, STORE_ID, now, now);
 		jdbcTemplate.update("INSERT INTO catalog_import_batches (id, checksum_sha256, original_filename, content_type, file_size_bytes, status, created_at, updated_at, published_at) VALUES (?, ?, 'test.csv', 'text/csv', 1, 'PUBLISHED', ?, ?, ?)",
 			BATCH_ID, "1111111111111111111111111111111111111111111111111111111111111111", now, now, now);
 		jdbcTemplate.update("INSERT INTO catalog_versions (id, source_batch_id, status, is_current, created_at, published_at) VALUES (?, ?, 'PUBLISHED', TRUE, ?, ?)",
@@ -145,9 +154,56 @@ class KphOnlineHttpTests {
 			.andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("KPH_PHOTO_COUNT"));
 	}
 
+	@Test
+	void onlyStoreManagerCanInvalidateWithReasonAndLifecycleAudit() throws Exception {
+		LoginState manager = login();
+		MockMultipartFile payload = payload(new KphService.CreateKphRequest(KphRepository.KphType.TPCN,
+			LocalDate.of(2026, 1, 16), java.math.BigDecimal.ONE, KphRepository.KphUnit.EA,
+			vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Condition.NEAR_EXPIRY, "",
+			vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Resolution.CANCEL, "", "0890123456789", null, null, null, null));
+		MvcResult created = mockMvc.perform(multipart("/api/stores/{storeId}/kph", STORE_ID).file(payload)
+			.file(photo("one.jpg", Color.GREEN)).session(manager.session()).cookie(manager.csrfCookie())
+			.header("X-XSRF-TOKEN", manager.csrfToken())).andExpect(status().isOk()).andReturn();
+		UUID recordId = UUID.fromString(objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asText());
+		MvcResult createdSecond = mockMvc.perform(multipart("/api/stores/{storeId}/kph", STORE_ID).file(payload)
+			.file(photo("two.jpg", Color.BLUE)).session(manager.session()).cookie(manager.csrfCookie())
+			.header("X-XSRF-TOKEN", manager.csrfToken())).andExpect(status().isOk()).andReturn();
+		UUID secondRecordId = UUID.fromString(objectMapper.readTree(createdSecond.getResponse().getContentAsString()).get("id").asText());
+		List<UUID> recordIds = List.of(recordId, secondRecordId);
+
+		LoginState employee = login("employee", "employee-password");
+		mockMvc.perform(post("/api/stores/{storeId}/kph/invalidate", STORE_ID).contentType(APPLICATION_JSON)
+			.content(objectMapper.writeValueAsBytes(new KphService.InvalidateKphRequest(recordIds, "Nhập sai")))
+			.session(employee.session()).cookie(employee.csrfCookie()).header("X-XSRF-TOKEN", employee.csrfToken()))
+			.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("KPH_MANAGER_REQUIRED"));
+
+		mockMvc.perform(post("/api/stores/{storeId}/kph/invalidate", STORE_ID).contentType(APPLICATION_JSON)
+			.content(objectMapper.writeValueAsBytes(new KphService.InvalidateKphRequest(recordIds, "  ")))
+			.session(manager.session()).cookie(manager.csrfCookie()).header("X-XSRF-TOKEN", manager.csrfToken()))
+			.andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("KPH_INVALIDATION_REASON_REQUIRED"));
+
+		mockMvc.perform(post("/api/stores/{storeId}/kph/invalidate", STORE_ID).contentType(APPLICATION_JSON)
+			.content(objectMapper.writeValueAsBytes(new KphService.InvalidateKphRequest(recordIds, "Nhập sai")))
+			.session(manager.session()).cookie(manager.csrfCookie()).header("X-XSRF-TOKEN", manager.csrfToken()))
+			.andExpect(status().isOk()).andExpect(jsonPath("$[0].lifecycleState").value("INVALIDATED"))
+			.andExpect(jsonPath("$[1].lifecycleState").value("INVALIDATED"));
+		assertEquals(2, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM audit_events WHERE target_id IN (?, ?) AND action = 'KPH_INVALIDATED'", Integer.class, recordId, secondRecordId));
+		assertEquals(2, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM kph_status_history WHERE kph_record_id IN (?, ?) AND to_state = 'INVALIDATED'", Integer.class, recordId, secondRecordId));
+		assertEquals("Nhập sai", jdbcTemplate.queryForObject("SELECT metadata ->> 'reason' FROM audit_events WHERE target_id = ?", String.class, recordId));
+
+		mockMvc.perform(post("/api/stores/{storeId}/kph/invalidate", STORE_ID).contentType(APPLICATION_JSON)
+			.content(objectMapper.writeValueAsBytes(new KphService.InvalidateKphRequest(recordIds, "Lặp lại")))
+			.session(manager.session()).cookie(manager.csrfCookie()).header("X-XSRF-TOKEN", manager.csrfToken()))
+			.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("KPH_ALREADY_INVALIDATED"));
+	}
+
 	private LoginState login() throws Exception {
+		return login("manager", "manager-password");
+	}
+
+	private LoginState login(String username, String password) throws Exception {
 		MvcResult result = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/auth/login")
-			.contentType(APPLICATION_JSON).content("{\"username\":\"manager\",\"password\":\"manager-password\"}"))
+			.contentType(APPLICATION_JSON).content(objectMapper.writeValueAsBytes(Map.of("username", username, "password", password))))
 			.andExpect(status().isOk()).andReturn();
 		String token = objectMapper.readTree(result.getResponse().getContentAsString()).get("csrfToken").asText();
 		return new LoginState((MockHttpSession) result.getRequest().getSession(false), token, result.getResponse().getCookie("XSRF-TOKEN"));
@@ -168,6 +224,7 @@ class KphOnlineHttpTests {
 	private record LoginState(MockHttpSession session, String csrfToken, Cookie csrfCookie) { }
 
 	private static final UUID USER_ID = UUID.fromString("10000000-0000-0000-0000-000000000001");
+	private static final UUID EMPLOYEE_ID = UUID.fromString("10000000-0000-0000-0000-000000000008");
 	private static final UUID STORE_ID = UUID.fromString("10000000-0000-0000-0000-000000000002");
 	private static final UUID OTHER_STORE_ID = UUID.fromString("10000000-0000-0000-0000-000000000007");
 	private static final UUID BATCH_ID = UUID.fromString("10000000-0000-0000-0000-000000000003");

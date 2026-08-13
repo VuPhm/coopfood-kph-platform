@@ -457,6 +457,43 @@ paths:
           description: User is not an active member of the store.
         '422':
           description: KPH validation or photo processing error.
+  /api/stores/{storeId}/kph/invalidate:
+    post:
+      operationId: invalidateKphRecords
+      summary: Invalidate selected KPH records with manager authorization and audit reason
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KphInvalidationRequest'
+      responses:
+        '200':
+          description: Invalidated records in request order.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/KphRecordResponse'
+        '403':
+          description: Only a STORE_MANAGER with active membership may invalidate records.
+        '404':
+          description: One or more records are not in the authorized store.
+        '409':
+          description: One or more records were already invalidated or changed concurrently.
+        '422':
+          description: Record selection or invalidation reason is invalid.
   /api/stores/{storeId}/kph/{recordId}/photos/{ordinal}:
     get:
       operationId: getKphPhoto
@@ -841,3 +878,16 @@ components:
         createdAt:
           type: string
           format: date-time
+    KphInvalidationRequest:
+      type: object
+      required: [recordIds, reason]
+      properties:
+        recordIds:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uuid
+        reason:
+          type: string
+          minLength: 1

@@ -68,3 +68,7 @@ trong Git và ADR.
   trigger-only, image preview/lightbox và focus/Escape nhất quán). Nhãn người
   dùng đổi thành “Thực phẩm khô & khác” và “Thực phẩm tươi sống”; enum hợp đồng
   `TPCN`/`TPTS` không đổi để tương thích API/database.
+- F4-KPH-02 invalidation workflow: thêm lifecycle history, batch endpoint có
+  tenant/role enforcement cho `STORE_MANAGER`, reason bắt buộc, append-only
+  audit/status history, OpenAPI/generated client và modal Store PWA; Excel export
+  và approval đầy đủ vẫn để slice sau do contract/provenance chưa chốt.

@@ -24,10 +24,12 @@ khóa. Screenshot product review vẫn là gate trước pilot.
 
 ### Task cộng tác kế tiếp
 
-**F4-KPH-02 — closeout demo và acceptance evidence.** Dùng runtime Store PWA vừa
-  hoàn tất để chụp/review các scenario trong screenshot matrix, sau đó triển khai
-  Excel export và workflow approval/invalidation theo policy mới. Demo hiện tại
-  chỉ là online create/list; không mở offline sync hoặc production infrastructure.
+**F4-KPH-02 — closeout demo và acceptance evidence (đang triển khai).** Phần
+  workflow vô hiệu hóa đã có contract backend/UI và test; tiếp tục đóng evidence
+  runtime/screenshot. Excel export và approval đầy đủ vẫn chưa được mở trong
+  slice này: export còn thiếu template/logo approved, còn approval state/cửa sổ
+  thao tác chưa có policy hoàn chỉnh. Không mở offline sync hoặc production
+  infrastructure.
 
 Không mở rộng sang offline sync hoặc production infrastructure trong task kế tiếp.
 `STORE_MANAGER` đúng membership vẫn là authority tạm thời duy nhất cho các thao
@@ -37,6 +39,8 @@ tác KPH theo ADR-0006; `CHAIN_ADMIN` không có bypass ngầm.
 
 - Golden fixture tổng hợp/ẩn danh và test contract thuần cho date/KPH/image/Excel.
 - Acceptance evidence cho các interaction/affordance cần giữ từ UI DNA.
+- Vô hiệu hóa batch có reason/audit, tenant isolation và role enforcement đã có
+  executable evidence; không hard delete record hoặc ảnh.
 - Executable pure gate đã pass; online demo đã mở theo ADR-0010. Screenshot
   product review vẫn là gate riêng trước pilot và không được tự động đánh dấu
   approved theo implementation.
@@ -60,13 +64,16 @@ tác KPH theo ADR-0006; `CHAIN_ADMIN` không có bypass ngầm.
   formula-injection guard; không so raw workbook bytes.
 - Backend full suite, fixture test và docs check pass. Actual media decoder/
   stamper đã có ở local demo; workbook render review và screenshot baseline vẫn
-  là điều kiện đóng gate trước pilot. Approval/invalidation, export, offline và
-  camera scanner thật chưa thuộc slice hiện tại.
+  là điều kiện đóng gate trước pilot. Approval đầy đủ, export, offline và camera
+  scanner thật chưa thuộc slice hiện tại; invalidation đã được đóng riêng theo
+  ADR-0006.
 
 ### Quyết định cần giữ nguyên
 
 - Store identity được quyết định từ session và membership ở backend, không từ
   payload client.
 - `STORE_MANAGER` đúng membership là role KPH authority tạm thời duy nhất.
+- Invalidation chỉ nhận record thuộc cùng store, chuyển trạng thái atomic và ghi
+  reason vào audit/status history; retry record đã invalidated trả conflict.
 - Store PWA demo được mở theo ADR-0010; không đánh dấu screenshot approved trước
   product review.

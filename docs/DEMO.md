@@ -37,13 +37,17 @@ Barcode mẫu: 0890123456789
 4. Phiếu xuất hiện trong lịch sử cùng snapshot catalog, store/actor session và
    ảnh stamped. Reload trang để kiểm tra list đọc lại từ backend.
 5. Dùng barcode không có trong seed để xem trạng thái `NOT_FOUND` và fallback
-   nhập tay; backend không mở product picker hoặc suy diễn product.
+  nhập tay; backend không mở product picker hoặc suy diễn product.
+6. Tài khoản `STORE_MANAGER` có thể chọn một hoặc nhiều phiếu cùng loại, bấm
+  **Vô hiệu hóa**, nhập lý do và kiểm tra trạng thái `Đã vô hiệu hóa`; backend
+  ghi reason vào audit và không xóa cứng record/ảnh.
 
 Backend health: [http://127.0.0.1:8080/actuator/health](http://127.0.0.1:8080/actuator/health).
 
 ## Ranh giới demo
 
-Slice này chưa bao gồm offline sync, camera scanner thật, Excel export,
-approval/invalidation và object storage production. Screenshot acceptance vẫn
+Slice này chưa bao gồm offline sync, camera scanner thật, Excel export, approval
+đầy đủ và object storage production. Invalidation đã có trong online workflow;
+screenshot acceptance vẫn
 theo dõi riêng trong
 [`docs/legacy/SCREENSHOT_ACCEPTANCE_MATRIX.md`](legacy/SCREENSHOT_ACCEPTANCE_MATRIX.md).

@@ -73,7 +73,7 @@
               <button id="invalidate-kph" class="button danger compact-button" type="button" disabled>Vô hiệu hóa</button>
             </div>
           </div>
-          <p id="history-action-note" class="tool-note">Xuất Excel và vô hiệu hóa sẽ được mở sau khi workflow MVP có contract backend; selection hiện chỉ hỗ trợ review danh sách.</p>
+          <p id="history-action-note" class="tool-note">Vô hiệu hóa cần quyền cửa hàng trưởng, chọn được nhiều phiếu cùng loại và luôn yêu cầu lý do audit. Xuất Excel sẽ mở ở slice kế tiếp.</p>
 
           <div id="empty-state" class="empty-state">Chưa có phiếu KPH trong loại này tại cửa hàng này.</div>
           <div class="record-table-wrap">
@@ -126,6 +126,13 @@
       </div>
 
       <div id="image-backdrop" class="image-backdrop hidden" role="dialog" aria-modal="true" aria-label="Xem ảnh minh chứng"><button id="close-image" class="image-close" type="button" aria-label="Đóng ảnh">×</button><img id="image-viewer" alt="Ảnh minh chứng phóng to" /></div>
+
+      <div id="invalidate-backdrop" class="modal-backdrop hidden">
+        <section id="invalidate-modal" class="modal invalidate-modal" role="dialog" aria-modal="true" aria-labelledby="invalidate-title">
+          <div class="modal-header"><div><p class="eyebrow">Workflow KPH</p><h2 id="invalidate-title">Vô hiệu hóa phiếu</h2><p id="invalidate-summary" class="muted small"></p></div><button id="close-invalidate" class="icon-button" type="button" aria-label="Đóng">×</button></div>
+          <form id="invalidate-form" class="modal-body"><label for="invalidate-reason">Lý do vô hiệu hóa</label><textarea id="invalidate-reason" rows="4" required placeholder="Nhập lý do để lưu vào audit"></textarea><p id="invalidate-status" class="status" role="status" aria-live="polite"></p><div class="modal-footer"><button id="cancel-invalidate" class="button secondary" type="button">Hủy</button><button id="invalidate-submit" class="button danger" type="submit">Vô hiệu hóa</button></div></form>
+        </section>
+      </div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
