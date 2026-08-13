@@ -823,6 +823,13 @@ components:
           type: string
         note:
           type: string
+        photoLastModified:
+          type: array
+          description: Client file modification instants aligned with photos; used only as evidence-stamp fallback, never as audit time.
+          items:
+            type: string
+            format: date-time
+            nullable: true
     KphRecordResponse:
       type: object
       required: [id, type, detectedDate, quantity, unit, condition, resolution, catalogLookupStatus, lifecycleState, storeCode, storeName, actorName, photoCount, createdAt]

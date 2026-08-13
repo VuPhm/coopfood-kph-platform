@@ -54,11 +54,37 @@ lý do được phép đổi identifier sang number. Fixture phải vẫn bao ph
 
 ## Export KPH và logo
 
-Các layout export hiện hữu (16 cột logic, vùng ảnh O:Q, người duyệt R, protection
-và formula-injection guard) tiếp tục được mô tả ở
-[behavior inventory](BEHAVIOR_INVENTORY.md) và kiểm bởi
-[golden fixture plan](GOLDEN_FIXTURES_PLAN.md). File import trên không thay thế
-mẫu export approved.
+Legacy không track workbook/template `.xlsx`. Form export được sinh bằng ExcelJS
+trong `assets/js/app.js` tại commit `c459297`; vì vậy layout dưới đây là
+**generated legacy baseline**, chưa phải template export approved.
+
+### Layout đã trích xuất và chốt làm baseline
+
+- Một worksheet cho một loại phiếu; tên là `Thực phẩm khô & khác` hoặc
+  `Thực phẩm tươi sống`; landscape, fit-to-width 1, footer `BM-331.CF`, `Lần ban
+  hành: 01`, `Trang &P / &N`.
+- A1/A2/A3 lần lượt là công ty, `CO.OP FOOD: <store name>`, `STORE: <store code>`;
+  title ở hàng 5; header hai tầng ở hàng 7–8.
+- 16 cột logic giữ thứ tự như fixture. Sau bước gắn ảnh, A5:P5 thành A5:R5,
+  O7:Q8 là vùng `ẢNH MINH CHỨNG`, R7:R8 là `BĐH THEO DÕI XỬ LÝ`.
+- O/P/Q có tối đa ba ảnh theo thứ tự; ảnh fit giữ tỷ lệ trong row height 105.
+  Legacy dùng Blob ảnh đã đi qua `image-stamp.js`, nên export baseline dùng
+  stamped JPEG, không dùng original.
+- Protection dùng password ngẫu nhiên và spin count 100000; không kiểm raw hash.
+  Chuỗi nguy hiểm sau trim-left được prefix apostrophe để chống formula injection.
+
+### Kết luận provenance
+
+`assets/images/coopfood-logo.png` có trong repo legacy, nhưng code export không
+chèn logo vào workbook. Không có bằng chứng từ repo cũ để chốt logo trong form.
+Do đó repo mới chỉ chốt descriptor/fixture cấu trúc; chưa copy workbook/logo
+vào runtime và chưa mở export/full approval. Product review phải duyệt một render
+synthetic, template/provenance/logo (nếu cần), và policy approver/phạm vi
+store/audit trước khi enable.
+
+Các layout này được kiểm bởi [behavior inventory](BEHAVIOR_INVENTORY.md) và
+[golden fixture plan](GOLDEN_FIXTURES_PLAN.md); file import catalog không thay
+thế form export.
 
 ## Intake asset tạm thời
 

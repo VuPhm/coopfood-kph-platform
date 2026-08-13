@@ -54,6 +54,12 @@ Baseline legacy extraction F1 đã hoàn tất ở mức tài liệu từ nhánh
 - Một NCC có thể cung cấp nhiều sản phẩm. Cả ảnh original và stamped được giữ
   private theo vòng đời phiếu; Excel/logo approved dùng legacy read-only làm
   provenance, chỉ descriptor/asset đã duyệt mới vào repo mới.
+- ADR-0011 đã chốt technical baseline từ legacy cho tem ảnh và form Excel. Tem
+  gồm giờ/thứ/ngày + store code/name ở góc dưới trái, JPEG không upscale trong
+  `1280×720`, target nén `550 KiB`, timestamp precedence EXIF → `lastModified` →
+  controlled/server clock. Form Excel generated baseline giữ 16 cột, O:Q ảnh,
+  R approver, footer/protection/formula guard; legacy không có workbook/template
+  và code export không chèn logo.
 - Legacy chỉ cache app shell; record/ảnh KPH sống trong memory, còn store profile
   và tối đa năm detected-by sống trong localStorage. Đây không phải offline sync
   hoặc tenant isolation của hệ thống mới.
@@ -87,6 +93,8 @@ phải đọc chúng thành string exact. File thật không được đưa vào
 - Quy tắc chọn NCC chính khi một SKU có nhiều NCC trong tương lai.
 - Yêu cầu SSO/MFA và retention dữ liệu chính thức.
 - Mức độ thay đổi visual/interaction nào được chấp nhận so với UI legacy.
+- Product approval cho render tem/form Excel, template/provenance/logo (nếu có)
+  và policy approver/phạm vi store/audit để mở export/full approval.
 - Cửa sổ thời gian sửa/duyệt, quyền override khẩn cấp và thời hạn retention sau
   MVP cho bản gốc/stamped.
 
@@ -186,6 +194,13 @@ phải đọc chúng thành string exact. File thật không được đưa vào
 - Local private media adapter nhận JPEG/PNG, tạo original + stamped JPEG, resize
   không upscale trong envelope `1280×720`, lưu checksum/key trong PostgreSQL và
   phục vụ ảnh với `private, no-store`. Production object storage chưa được chọn.
+- Adapter local đã align technical baseline ADR-0011: ưu tiên EXIF
+  `DateTimeOriginal`/`DateTimeDigitized`/`DateTime` → metadata text tương đương
+  → `lastModified` → controlled clock, stamp JPEG hai dòng ở góc dưới trái với
+  giờ/thứ/ngày + store identity, ellipsis tên dài, envelope không upscale và nén
+  best-effort mục tiêu `550 KiB`.
+  `captured_at` là evidence timestamp, còn audit vẫn dùng server time; không coi
+  stamp/render hiện tại là product approval.
 - Store PWA đã có login/session, store context, form hai loại phiếu (nhãn UI:
   **Thực phẩm khô & khác** / **Thực phẩm tươi sống**; enum hợp đồng vẫn là
   `TPCN`/`TPTS`), conditional `Khác`, barcode lookup, 1–3 ảnh, responsive

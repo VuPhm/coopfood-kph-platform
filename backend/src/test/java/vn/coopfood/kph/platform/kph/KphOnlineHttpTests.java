@@ -108,7 +108,8 @@ class KphOnlineHttpTests {
 		MockMultipartFile payload = payload(new KphService.CreateKphRequest(KphRepository.KphType.TPCN,
 			LocalDate.of(2026, 1, 16), java.math.BigDecimal.ONE, KphRepository.KphUnit.EA,
 			vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Condition.NEAR_EXPIRY, "",
-			vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Resolution.CANCEL, "", "0890123456789", null, null, null, null));
+			vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Resolution.CANCEL, "", "0890123456789", null, null, null, null,
+			List.of(Instant.parse("2026-01-15T03:04:05Z"), Instant.parse("2026-01-15T04:05:06Z"))));
 		MvcResult result = mockMvc.perform(multipart("/api/stores/{storeId}/kph", STORE_ID)
 			.file(payload).file(photo("one.jpg", Color.GREEN)).file(photo("two.jpg", Color.BLUE))
 			.session(login.session()).cookie(login.csrfCookie()).header("X-XSRF-TOKEN", login.csrfToken()))
@@ -120,6 +121,8 @@ class KphOnlineHttpTests {
 		UUID recordId = UUID.fromString(objectMapper.readTree(result.getResponse().getContentAsString()).get("id").asText());
 		assertEquals(1, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM kph_records WHERE store_id = ?", Integer.class, STORE_ID));
 		assertEquals(2, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM kph_photos WHERE kph_record_id = ?", Integer.class, recordId));
+		assertEquals(Instant.parse("2026-01-15T03:04:05Z"), jdbcTemplate.queryForObject(
+			"SELECT captured_at FROM kph_photos WHERE kph_record_id = ? AND ordinal = 1", Timestamp.class, recordId).toInstant());
 		mockMvc.perform(get("/api/stores/{storeId}/kph/{recordId}/photos/1", STORE_ID, recordId).session(login.session()))
 			.andExpect(status().isOk()).andExpect(content().contentType("image/jpeg"));
 	}
@@ -130,7 +133,7 @@ class KphOnlineHttpTests {
 		MockMultipartFile payload = payload(new KphService.CreateKphRequest(KphRepository.KphType.TPTS,
 			LocalDate.of(2026, 1, 16), new java.math.BigDecimal("1.25"), KphRepository.KphUnit.kg,
 			vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Condition.DAMAGED, "",
-			vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Resolution.CANCEL, "", "0000000000000", "SKU-MANUAL", "Hàng nhập tay", "NCC tay", null));
+			vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Resolution.CANCEL, "", "0000000000000", "SKU-MANUAL", "Hàng nhập tay", "NCC tay", null, null));
 		mockMvc.perform(multipart("/api/stores/{storeId}/kph", STORE_ID).file(payload).file(photo("manual.png", Color.ORANGE))
 			.session(login.session()).cookie(login.csrfCookie()).header("X-XSRF-TOKEN", login.csrfToken()))
 			.andExpect(status().isOk()).andExpect(jsonPath("$.catalogLookupStatus").value("NOT_FOUND"))
@@ -145,7 +148,7 @@ class KphOnlineHttpTests {
 		MockMultipartFile payload = payload(new KphService.CreateKphRequest(KphRepository.KphType.TPCN,
 			LocalDate.of(2026, 1, 16), java.math.BigDecimal.ONE, KphRepository.KphUnit.EA,
 			vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Condition.NEAR_EXPIRY, "",
-			vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Resolution.CANCEL, "", "0890123456789", null, null, null, null));
+			vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Resolution.CANCEL, "", "0890123456789", null, null, null, null, null));
 		mockMvc.perform(multipart("/api/stores/{storeId}/kph", OTHER_STORE_ID).file(payload).file(photo("one.jpg", Color.GREEN))
 			.session(login.session()).cookie(login.csrfCookie()).header("X-XSRF-TOKEN", login.csrfToken()))
 			.andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("STORE_ACCESS_DENIED"));
@@ -160,7 +163,7 @@ class KphOnlineHttpTests {
 		MockMultipartFile payload = payload(new KphService.CreateKphRequest(KphRepository.KphType.TPCN,
 			LocalDate.of(2026, 1, 16), java.math.BigDecimal.ONE, KphRepository.KphUnit.EA,
 			vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Condition.NEAR_EXPIRY, "",
-			vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Resolution.CANCEL, "", "0890123456789", null, null, null, null));
+			vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Resolution.CANCEL, "", "0890123456789", null, null, null, null, null));
 		MvcResult created = mockMvc.perform(multipart("/api/stores/{storeId}/kph", STORE_ID).file(payload)
 			.file(photo("one.jpg", Color.GREEN)).session(manager.session()).cookie(manager.csrfCookie())
 			.header("X-XSRF-TOKEN", manager.csrfToken())).andExpect(status().isOk()).andReturn();

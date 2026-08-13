@@ -341,7 +341,8 @@ async function saveRecord(event: SubmitEvent): Promise<void> {
     resolution: getRadio("resolution") as KphResolution, resolutionDetail: resolutionDetail.value,
     barcode: $("#barcode").value.trim() || undefined, manualProductName: productName || undefined,
     manualSkuCode: $("#manual-sku").value.trim() || undefined, manualSupplierName: $("#manual-supplier").value.trim() || undefined,
-    note: $("#note").value.trim() || undefined
+    note: $("#note").value.trim() || undefined,
+    photoLastModified: files.map((file) => new Date(file.lastModified).toISOString())
   };
   busy(saveButton, true, "Đang lưu…");
   setStatus(formStatus, "Đang xử lý ảnh và lưu phiếu…");

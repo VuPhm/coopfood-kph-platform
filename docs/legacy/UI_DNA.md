@@ -144,8 +144,11 @@ tách hai dòng và hai nút tạo vẫn ở vị trí nổi bật. Safe area d�
 - UI giới hạn ba ảnh và yêu cầu ít nhất một ảnh để lưu.
 - iOS chấp nhận HEIC/HEIF rồi thử chuyển JPEG; pipeline chính nhận JPEG/PNG.
 - Ảnh được resize không upscale trong envelope 1280×720, nén JPEG mục tiêu
-  550 KiB và đóng dấu thời gian chụp + store identity ở góc dưới trái.
-- Timestamp ưu tiên EXIF/metadata, rồi `lastModified`, cuối cùng thời gian local.
+  550 KiB và đóng dấu ở góc dưới trái bằng card bán trong suốt: giờ, thứ, ngày,
+  rồi store code + name; text dài được ellipsis.
+- Timestamp ưu tiên EXIF `DateTimeOriginal`/`DateTimeDigitized`/`DateTime`, rồi
+  metadata text tương đương, `lastModified`, cuối cùng controlled/server clock;
+  hiển thị theo `Asia/Ho_Chi_Minh`. Stamp client không phải audit truth.
 - Viewer dùng `object-fit: contain`; desktop có kính lúp 2.5×, touch nhấn-kéo có
   kính lúp 2.75×. Overlay/click ngoài/Escape đóng viewer.
 - Backend mới không được tin stamp client như audit truth; giữ bản/metadata theo

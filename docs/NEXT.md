@@ -35,6 +35,12 @@ Không mở rộng sang offline sync hoặc production infrastructure trong task
 `STORE_MANAGER` đúng membership vẫn là authority tạm thời duy nhất cho các thao
 tác KPH theo ADR-0006; `CHAIN_ADMIN` không có bypass ngầm.
 
+Kết quả khảo sát legacy và technical baseline tem ảnh/form Excel nằm ở ADR-0011.
+Baseline này không mở export: legacy không có workbook/template và code export
+không chứng minh logo trong form. Bước kế tiếp vẫn là product review screenshot
+synthetic; chỉ sau khi duyệt render, provenance/template/logo và policy approver /
+phạm vi store / audit mới mở Excel hoặc full approval.
+
 ### Phạm vi
 
 - Golden fixture tổng hợp/ẩn danh và test contract thuần cho date/KPH/image/Excel.
@@ -62,11 +68,14 @@ tác KPH theo ADR-0006; `CHAIN_ADMIN` không có bypass ngầm.
   JPEG output, resize trong 1280×720 và không upscale.
 - Excel contract test khóa 16 cột logic, vùng ảnh O:Q, approver R và
   formula-injection guard; không so raw workbook bytes.
-- Backend full suite, fixture test và docs check pass. Actual media decoder/
-  stamper đã có ở local demo; workbook render review và screenshot baseline vẫn
-  là điều kiện đóng gate trước pilot. Approval đầy đủ, export, offline và camera
-  scanner thật chưa thuộc slice hiện tại; invalidation đã được đóng riêng theo
-  ADR-0006.
+- Technical baseline phải trace tới ADR-0011: stamp góc dưới trái có giờ/thứ/ngày
+  + store identity; Excel là generated baseline, không được gọi là template
+  approved khi chưa có render/product review.
+- Backend full suite, fixture test và docs check pass. Local media adapter đã có
+  test executable cho decoder/stamper theo ADR-0011; workbook render review và
+  screenshot baseline vẫn là điều kiện đóng gate trước pilot. Approval đầy đủ,
+  export, offline và camera scanner thật chưa thuộc slice hiện tại; invalidation
+  đã được đóng riêng theo ADR-0006.
 
 ### Quyết định cần giữ nguyên
 

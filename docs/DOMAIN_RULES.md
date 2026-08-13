@@ -32,7 +32,11 @@ Mọi thay đổi trong file này cần acceptance test và xác nhận nghiệp
   hoặc vô hiệu hóa phiếu; backend phải cưỡng chế, không chỉ ẩn nút UI.
 - Cửa sổ thời gian sửa/duyệt chưa chốt; implementation không được tự đặt giới hạn.
 - Ảnh gốc upload và bản stamped dẫn xuất đều private, giữ theo vòng đời phiếu;
-  stamped không thay thế evidence gốc.
+  stamped không thay thế evidence gốc. Baseline tem: JPEG output, resize giữ tỷ
+  lệ không upscale trong `1280×720`, stamp góc dưới trái gồm giờ/thứ/ngày và
+  store code/name; timestamp hiển thị ưu tiên EXIF rồi `lastModified` rồi
+  controlled/server clock theo `Asia/Ho_Chi_Minh`. Audit timestamp là server time
+  riêng.
 
 ## Catalog và quét
 
@@ -50,9 +54,14 @@ Mọi thay đổi trong file này cần acceptance test và xác nhận nghiệp
 
 ## Excel
 
-- Giữ thứ tự cột, tỷ lệ ảnh, thông tin Co.op Food/Store và bảo vệ sheet theo mẫu
-  hiện tại.
+- Giữ layout generated baseline từ legacy: một loại phiếu mỗi lần xuất, landscape,
+  fit width 1, title hàng 5, header hai tầng hàng 7–8, 16 cột logic; ảnh mở rộng
+  thành O:Q, người duyệt ở R, tối đa ba ảnh stamped giữ tỷ lệ/thứ tự.
+- Giữ thông tin Co.op Food/Store, footer `BM-331.CF`/lần ban hành/trang, Times
+  New Roman và sheet protection theo outcome legacy.
 - Mẫu Excel và logo approved dùng repository legacy read-only làm provenance;
   chỉ canonical fixture tổng hợp hoặc asset đã được duyệt mới được đưa vào repo mới.
 - Hệ thống mới chỉ được coi là tương thích khi vượt qua golden test với file
-  mẫu đã được phê duyệt.
+  mẫu đã được phê duyệt. Hiện legacy không chứa workbook/template và code export
+  không chèn logo; vì vậy export/full approval vẫn bị khóa tới khi product chốt
+  template, provenance/logo và policy approver/phạm vi xuất/audit.

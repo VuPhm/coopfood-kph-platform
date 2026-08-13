@@ -188,6 +188,7 @@ export interface KphCreateRequest {
   manualProductName?: string;
   manualSupplierName?: string;
   note?: string;
+  photoLastModified?: Array<string | null>;
 }
 
 export interface KphRecordResponse {

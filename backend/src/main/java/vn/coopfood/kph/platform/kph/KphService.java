@@ -61,7 +61,8 @@ public class KphService {
 					+ "VALUES (?, ?, NULL, 'SUBMITTED', ?, ?)",
 			UUID.randomUUID(), id, actor.id(), java.sql.Timestamp.from(now));
 		for (int index = 0; index < photos.size(); index++) {
-			PrivatePhotoStorage.StoredPhoto stored = photoStorage.store(id, index + 1, photos.get(index), storeCode, storeName);
+			PrivatePhotoStorage.StoredPhoto stored = photoStorage.store(id, index + 1, photos.get(index), storeCode, storeName,
+				photoLastModified(request, index));
 			jdbcTemplate.update(
 				"INSERT INTO kph_photos (id, kph_record_id, ordinal, original_storage_key, stamped_storage_key, content_type, "
 						+ "original_size_bytes, stamped_size_bytes, original_sha256, stamped_sha256, captured_at, created_at) "
@@ -184,6 +185,10 @@ public class KphService {
 		if (photos == null || photos.isEmpty() || photos.size() > 3) {
 			throw new KphException("KPH_PHOTO_COUNT", "Phiếu KPH cần từ 1 đến 3 ảnh");
 		}
+		if (request.photoLastModified() != null && !request.photoLastModified().isEmpty()
+			&& request.photoLastModified().size() != photos.size()) {
+			throw new KphException("KPH_PHOTO_METADATA_INVALID", "Metadata thời gian ảnh không khớp số lượng ảnh");
+		}
 		if ((request.barcode() == null || request.barcode().isBlank())
 			&& (request.manualProductName() == null || request.manualProductName().isBlank())) {
 			throw new KphException("KPH_PRODUCT_REQUIRED", "Cần barcode hoặc tên hàng hóa");
@@ -222,6 +227,10 @@ public class KphService {
 
 	private String blankToNull(String value) { return value == null || value.isBlank() ? null : value.trim(); }
 
+	private Instant photoLastModified(CreateKphRequest request, int index) {
+		return request.photoLastModified() == null || request.photoLastModified().isEmpty() ? null : request.photoLastModified().get(index);
+	}
+
 	private KphResponse toResponse(KphRepository.KphRecord record, int photoCount, String storeCode, String storeName,
 		String actorName) {
 		return new KphResponse(record.id(), record.type(), record.detectedDate(), record.quantity(), record.unit(),
@@ -235,7 +244,7 @@ public class KphService {
 		KphRepository.KphUnit unit, vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Condition condition,
 		String conditionDetail, vn.coopfood.kph.platform.domain.kph.KphFieldPolicy.Resolution resolution,
 		String resolutionDetail, String barcode, String manualSkuCode, String manualProductName, String manualSupplierName,
-		String note) {
+		String note, List<Instant> photoLastModified) {
 	}
 
 	public record InvalidateKphRequest(List<UUID> recordIds, String reason) {
