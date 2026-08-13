@@ -34,9 +34,9 @@ generated API client, Admin Web handoff và manual acceptance evidence đã đư
 
 ## F3 — Identity và store isolation
 
-Trạng thái: đang triển khai; F3-ID-01 (identity/store membership contract) đã
-hoàn tất ngày 2026-08-12. Provisioning user/store/membership và các policy auth
-còn lại chưa đóng.
+Trạng thái: hoàn tất ngày 2026-08-12. F3-ID-01 (identity/store membership
+contract) và F3-ID-02 (server-side provisioning + audit boundary) đã đóng; chi
+tiết/evidence nằm trong `docs/CURRENT_STATE.md`.
 
 - Tài khoản, vai trò, membership cửa hàng.
 - Session/cookie security.
@@ -74,4 +74,5 @@ còn lại chưa đóng.
 
 - Sửa lỗi từ pilot.
 - Mở theo cụm cửa hàng.
-- Đo tải/thao tác trước khi quyết định cache, queue hoặc tách service.
+- Đánh giá tải, độ tin cậy, tích hợp, vận hành và chi phí sở hữu theo ADR-0012
+  trước khi quyết định cache, queue hoặc tách service.

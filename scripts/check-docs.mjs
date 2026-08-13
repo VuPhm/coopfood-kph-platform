@@ -15,6 +15,7 @@ const requiredFiles = [
   "docs/INIT_PROMPT.md",
   "docs/ROADMAP.md",
   "docs/EVOLUTION_LOOP.md",
+  "docs/ENGINEERING_PRINCIPLES.md",
   "docs/ARCHITECTURE.md",
   "docs/DOMAIN_RULES.md",
   "docs/DATA_MODEL.md",

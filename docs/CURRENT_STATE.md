@@ -22,6 +22,10 @@ Baseline legacy extraction F1 đã hoàn tất ở mức tài liệu từ nhánh
 
 - Hệ thống mới phát triển ở repository độc lập.
 - Hình thái triển khai đầu tiên là modular monolith.
+- ADR-0012 chốt nguyên tắc lựa chọn kỹ thuật theo mức phù hợp, tiêu chuẩn và toàn
+  vòng đời: không tối ưu số dependency/framework tự thân, tránh cả
+  underengineering lẫn overengineering; bằng chứng gồm nghiệp vụ, bảo mật, tích
+  hợp, độ tin cậy, vận hành, bảo trì, provider, chi phí, roadmap và tải.
 - Backend ưu tiên Java/Spring Boot, PostgreSQL và object storage private.
 - Backend runtime là Java 21, Spring Boot 4.1.0 và Maven Wrapper 3.9.16 theo
   ADR-0005; F1 sẽ dùng Spring MVC executable JAR.
@@ -220,6 +224,12 @@ phải đọc chúng thành string exact. File thật không được đưa vào
   tab selection, modal, date trigger và Escape; console không có error. Product
   screenshot review vẫn `pending-product-review`. `npm run test:store`,
   `npm run check:store` và `npm run build:store` pass.
+- Store PWA demo nay nhận `VITE_DEMO_BUSINESS_DATE=2026-01-16` riêng cho
+  screenshot evidence để đóng băng ngày hiển thị/default theo matrix; khi không
+  đặt biến thì vẫn dùng business clock `Asia/Ho_Chi_Minh`. Cấu hình không đổi
+  contract hay business date backend. Runtime smoke synthetic đã xác nhận lại
+  manager invalidation có reason/audit và mobile card layout; không có browser
+  console error.
 - ADR-0010 ghi rõ demo slice không đồng nghĩa screenshot product review đã
   approved. Offline sync, camera scanner thật, Excel export và approval đầy đủ
   vẫn là phần tiếp theo; invalidation đã có contract riêng trong F4-KPH-02.

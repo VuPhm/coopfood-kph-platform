@@ -1,5 +1,10 @@
 # Kiến trúc mục tiêu
 
+Kiến trúc tuân theo [nguyên tắc kỹ thuật](ENGINEERING_PRINCIPLES.md): chọn giải
+pháp phù hợp và theo chuẩn trên toàn vòng đời, không lấy việc giảm công nghệ hay
+abstraction làm mục tiêu tự thân. Modular monolith là topology khởi đầu, không
+phải ràng buộc phải tự viết mọi capability bên trong một process.
+
 ## Hình thái
 
 Hệ thống bắt đầu dưới dạng modular monolith:
@@ -58,11 +63,16 @@ runtime được scaffold.
 
 ## Quy tắc scale
 
-Tối ưu theo thứ tự:
+Đi theo thứ tự mặc định sau, nhưng được mở một thành phần phù hợp sớm hơn khi yêu
+cầu bảo mật, chuẩn tích hợp, độ tin cậy, provider hoặc vận hành chứng minh cần
+thiết:
 
 1. Đo và sửa query/index/N+1/payload.
 2. Tách read model/reporting query nếu cần.
 3. Thêm cache hoặc background worker có scope rõ.
 4. Chỉ tách service khi module có lý do scale/deploy/ownership độc lập.
 
-Chi tiết quyết định nằm trong `docs/adr/`.
+Không giữ kiến trúc ít thành phần nếu hệ quả là thao tác thủ công, failure mode
+ẩn, coupling hoặc chi phí bảo trì cao hơn. Ngược lại, không thêm platform để giải
+quyết một giả định chưa có consumer hay cách kiểm chứng. Chi tiết quyết định nằm
+trong `docs/adr/`.

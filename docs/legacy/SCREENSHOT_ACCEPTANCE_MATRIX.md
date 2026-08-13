@@ -11,6 +11,10 @@ Screenshot chỉ được tạo sau khi Store PWA có runtime tương ứng. Khi
 phải ghi viewport, browser/runtime, seed synthetic, commit và trạng thái
 `prefers-reduced-motion`; không commit ảnh có dữ liệu thật.
 
+Khi chạy local, đặt `VITE_DEMO_BUSINESS_DATE=2026-01-16` trước khi khởi động
+Store PWA để đóng băng ngày hiển thị/default. Cấu hình chỉ dành cho evidence,
+không làm thay đổi business date backend.
+
 ## Synthetic seed cố định
 
 | Field | Giá trị |

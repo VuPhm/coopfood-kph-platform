@@ -26,6 +26,23 @@ export function businessDateDisplay(now: Date = new Date()): string {
   return `${value("day")}/${value("month")}/${value("year")}`;
 }
 
+/**
+ * Uses a fixed Vietnam business day only for synthetic screenshot/demo evidence.
+ * Invalid values intentionally fall back to the live business clock.
+ */
+export function businessDateDisplayForDemo(configuredDate: string | undefined, now: Date = new Date()): string {
+  if (!configuredDate || !/^\d{4}-\d{2}-\d{2}$/.test(configuredDate)) return businessDateDisplay(now);
+  const [year, month, day] = configuredDate.split("-").map(Number);
+  // 05:00 UTC is noon in Asia/Ho_Chi_Minh and keeps the intended local date
+  // away from a day boundary while still allowing strict UTC component checks.
+  const fixedClock = new Date(Date.UTC(year, month - 1, day, 5));
+  if (fixedClock.getTime() !== fixedClock.getTime()
+    || fixedClock.getUTCFullYear() !== year
+    || fixedClock.getUTCMonth() !== month - 1
+    || fixedClock.getUTCDate() !== day) return businessDateDisplay(now);
+  return businessDateDisplay(fixedClock);
+}
+
 export function parseDisplayDate(value: string): string | null {
   const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
   if (!match) return null;

@@ -9,7 +9,7 @@ import {
   type StoreMembership,
   type UserResponse
 } from "@coopfood-kph/api-client";
-import { businessDateDisplay, formatApiDate, kphTypeLabel, kphTypeShortLabel, parseDisplayDate } from "./presentation";
+import { businessDateDisplayForDemo, formatApiDate, kphTypeLabel, kphTypeShortLabel, parseDisplayDate } from "./presentation";
 import "./styles.css";
 
 const api = createCatalogApiClient({ baseUrl: import.meta.env.VITE_API_BASE_URL ?? "" });
@@ -133,7 +133,7 @@ async function showAuthenticated(user: UserResponse): Promise<void> {
   if (!currentStore) throw new Error("Tài khoản chưa có membership cửa hàng đang hoạt động.");
   loginSection.classList.add("hidden");
   workspace.classList.remove("hidden");
-  $("#business-date").textContent = businessDateDisplay();
+  $("#business-date").textContent = businessDateDisplayForDemo(import.meta.env.VITE_DEMO_BUSINESS_DATE);
   userLabel.textContent = `${user.displayName} · ${user.username}`;
   storeLabel.textContent = `${currentStore.storeName} · ${currentStore.storeCode}`;
   storeRole.textContent = currentStore.role === "STORE_MANAGER" ? "Cửa hàng trưởng · có quyền quản lý phiếu" : "Nhân viên cửa hàng";
@@ -264,7 +264,7 @@ function openModal(type: KphType): void {
   selectedProduct = null;
   modalTitle.textContent = `Tạo phiếu ${kphTypeLabel(type)}`;
   modalSubtitle.textContent = "Cửa hàng và người phát hiện được xác định từ phiên đăng nhập.";
-  $("#detected-date").value = businessDateDisplay();
+  $("#detected-date").value = businessDateDisplayForDemo(import.meta.env.VITE_DEMO_BUSINESS_DATE);
   $("#barcode").value = "";
   $("#manual-product-name").value = "";
   $("#manual-sku").value = "";

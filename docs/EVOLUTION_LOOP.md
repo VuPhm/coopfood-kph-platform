@@ -1,7 +1,9 @@
 # Vòng tiến hóa dự án
 
 Mục tiêu là tối ưu theo vòng lặp ngắn, có bằng chứng và có khả năng quay lại;
-không tối ưu trước cho giả định chưa được kiểm chứng.
+không tối ưu trước cho giả định chưa được kiểm chứng. Vòng lặp tuân theo
+[nguyên tắc kỹ thuật](ENGINEERING_PRINCIPLES.md): bằng chứng gồm cả nghiệp vụ,
+bảo mật, chuẩn tích hợp, độ tin cậy, vận hành và bảo trì, không chỉ số liệu tải.
 
 ```text
 Quan sát → Chọn vấn đề → Ghi quyết định → Làm lát cắt nhỏ
@@ -65,14 +67,22 @@ Sau milestone/pilot:
 - Cập nhật `CURRENT_STATE.md` và `NEXT.md`.
 - Ghi changelog/ADR nếu cần.
 - Loại bỏ assumption sai và debt không còn giá trị.
-- Chỉ thêm hạ tầng mới khi vòng lặp cho thấy bottleneck thật.
+- Thêm, thay hoặc loại bỏ hạ tầng khi vòng lặp chứng minh nó cải thiện tổng thể
+  tính phù hợp, độ tin cậy, vận hành hoặc chi phí sở hữu.
 
 ## Ngưỡng xem xét kiến trúc
 
-Tạo ADR đánh giá cache/queue/tách service khi xuất hiện ít nhất một điều kiện:
+Tạo ADR đánh giá cache/queue/tách service hoặc công nghệ nền khác khi xuất hiện
+ít nhất một điều kiện:
 
-- SLO không đạt dù đã tối ưu truy vấn/code đơn giản.
+- SLO không đạt dù đã tối ưu hợp lý implementation/query hiện tại.
 - Tác vụ dài gây timeout hoặc tranh chấp rõ ràng.
 - Một module cần scale/deploy độc lập vì tải hoặc ownership thực tế.
 - Yêu cầu tích hợp bắt buộc event delivery bền vững.
+- Yêu cầu bảo mật, compliance, chuẩn tích hợp hoặc phục hồi không thể đáp ứng an
+  toàn bằng topology hiện tại.
 - Chi phí vận hành hiện tại cao hơn đáng kể giải pháp mới.
+
+Ngưỡng này ngăn overengineering, không phải lệnh trì hoãn công nghệ đến khi hệ
+thống gặp sự cố. Requirement đã được chấp nhận và risk analysis có thể là bằng
+chứng đủ trước production.

@@ -25,6 +25,17 @@ nhiều cửa hàng.
 - Ứng dụng native iOS/Android.
 - Tự xây identity provider doanh nghiệp.
 
+## Mục tiêu kỹ thuật
+
+- Tuân theo chuẩn phổ biến và dùng công nghệ phù hợp với contract thay vì tối ưu
+  số lượng dependency hoặc độ ngắn của implementation.
+- Dễ triển khai, quan sát, backup/restore, nâng cấp và xử lý sự cố bởi người tiếp
+  quản không phụ thuộc lịch sử chat.
+- Dễ bảo trì bằng ranh giới module rõ, test tương xứng rủi ro và quyết định có
+  điều kiện xem xét lại.
+- Tránh cả overengineering lẫn underengineering theo
+  [nguyên tắc kỹ thuật](ENGINEERING_PRINCIPLES.md).
+
 ## Nhóm người dùng
 
 - Nhân viên cửa hàng.

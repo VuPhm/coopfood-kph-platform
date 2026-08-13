@@ -25,6 +25,7 @@
 
 ## Kỹ thuật và chất lượng
 
+- [Nguyên tắc kỹ thuật](ENGINEERING_PRINCIPLES.md)
 - [Kiến trúc](ARCHITECTURE.md)
 - [Bảo mật](SECURITY.md)
 - [Chiến lược kiểm thử](TEST_STRATEGY.md)
