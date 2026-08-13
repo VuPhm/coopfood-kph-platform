@@ -72,3 +72,6 @@ trong Git và ADR.
   tenant/role enforcement cho `STORE_MANAGER`, reason bắt buộc, append-only
   audit/status history, OpenAPI/generated client và modal Store PWA; Excel export
   và approval đầy đủ vẫn để slice sau do contract/provenance chưa chốt.
+- F4-KPH-02 mobile evidence hardening: tab loại phiếu active tự cuộn vào vùng
+  nhìn thấy ở viewport hẹp, giữ ngữ cảnh TPCN/TPTS thao tác được mà không đổi
+  API hoặc schema.

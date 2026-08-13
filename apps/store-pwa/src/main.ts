@@ -27,6 +27,7 @@ const workspaceStatus = $("#workspace-status");
 const recordCount = $("#record-count");
 const countTpcn = $("#count-tpcn");
 const countTpts = $("#count-tpts");
+const typeTabs = $(".type-tabs");
 const selectedCount = $("#selected-count");
 const selectAll = $("#select-all") as HTMLInputElement;
 const invalidateButton = $("#invalidate-kph") as HTMLButtonElement;
@@ -172,8 +173,22 @@ function renderRecords(): void {
   $("#type-tpts").classList.toggle("active", currentType === "TPTS");
   $("#type-tpcn").setAttribute("aria-selected", String(currentType === "TPCN"));
   $("#type-tpts").setAttribute("aria-selected", String(currentType === "TPTS"));
+  revealActiveTypeTab();
+  window.requestAnimationFrame(revealActiveTypeTab);
   recordTableBody.innerHTML = visibleRecords.map(renderTableRecord).join("");
   recordList.innerHTML = visibleRecords.map(renderMobileRecord).join("");
+}
+
+function revealActiveTypeTab(): void {
+  const activeTab = typeTabs.querySelector<HTMLElement>(".type-tab.active");
+  if (!activeTab) return;
+  const inset = 6;
+  const visibleLeft = typeTabs.scrollLeft + inset;
+  const visibleRight = typeTabs.scrollLeft + typeTabs.clientWidth - inset;
+  if (activeTab.offsetLeft < visibleLeft) typeTabs.scrollLeft = activeTab.offsetLeft - inset;
+  else if (activeTab.offsetLeft + activeTab.offsetWidth > visibleRight) {
+    typeTabs.scrollLeft = activeTab.offsetLeft + activeTab.offsetWidth - typeTabs.clientWidth + inset;
+  }
 }
 
 function renderTableRecord(record: KphRecordResponse): string {

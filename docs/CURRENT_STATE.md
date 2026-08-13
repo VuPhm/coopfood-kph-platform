@@ -242,3 +242,10 @@ phải đọc chúng thành string exact. File thật không được đưa vào
   database sạch/Testcontainers, gồm role denial, reason bắt buộc, audit và
   retry conflict. Excel export vẫn chưa triển khai; screenshot product review
   vẫn `pending-product-review`.
+- Runtime evidence sau F4-KPH-02 phát hiện tab loại phiếu active bị cắt ở
+  viewport mobile `390×844`. Store PWA đã bổ sung auto-reveal theo chiều ngang
+  sau đổi tab (không animation), giữ tab active trong vùng nhìn thấy và không
+  đổi API/schema. Browser smoke synthetic xác nhận cả hai tab active nằm trong
+  bounds của viewport; `npm run test:store`, `npm run check:store`,
+  `npm run build:store`, `./scripts/check-docs.sh` và backend `verify` 48 test
+  đều pass. Screenshot product review vẫn giữ `pending-product-review`.
