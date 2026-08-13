@@ -75,3 +75,5 @@ trong Git và ADR.
 - F4-KPH-02 mobile evidence hardening: tab loại phiếu active tự cuộn vào vùng
   nhìn thấy ở viewport hẹp, giữ ngữ cảnh TPCN/TPTS thao tác được mà không đổi
   API hoặc schema.
+- F4-KPH-02 presentation handoff readiness: khóa 14 selector seam cho Store PWA
+  và thêm check để round chuyển UI từ legacy không làm mất biên behavior/API.

@@ -249,3 +249,9 @@ phải đọc chúng thành string exact. File thật không được đưa vào
   bounds của viewport; `npm run test:store`, `npm run check:store`,
   `npm run build:store`, `./scripts/check-docs.sh` và backend `verify` 48 test
   đều pass. Screenshot product review vẫn giữ `pending-product-review`.
+- Round handoff readiness đã khóa 14 `data-testid` seam cho login/workspace,
+  store context, create/history, lookup/photo và invalidation overlay bằng
+  `scripts/check-store-ui-contract.mjs`. Đây là seam kiểm thử/presentation,
+  không phải yêu cầu giữ DOM/CSS; UI legacy chỉ được chuyển sau khi đối chiếu
+  screen map/behavior inventory và giữ nguyên API, session authority, lifecycle
+  cùng accessibility policy.

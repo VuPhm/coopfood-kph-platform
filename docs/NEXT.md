@@ -29,7 +29,9 @@ khóa. Screenshot product review vẫn là gate trước pilot.
   runtime/screenshot. Excel export và approval đầy đủ vẫn chưa được mở trong
   slice này: export còn thiếu template/logo approved, còn approval state/cửa sổ
   thao tác chưa có policy hoàn chỉnh. Không mở offline sync hoặc production
-  infrastructure.
+  infrastructure. Trong round hiện tại, presentation handoff seam được khóa
+  bằng selector contract; round chuyển UI từ legacy chỉ mở sau khi đối chiếu
+  screen map/behavior inventory và không đổi API/domain contract.
 
 Không mở rộng sang offline sync hoặc production infrastructure trong task kế tiếp.
 `STORE_MANAGER` đúng membership vẫn là authority tạm thời duy nhất cho các thao
@@ -75,7 +77,8 @@ phạm vi store / audit mới mở Excel hoặc full approval.
   test executable cho decoder/stamper theo ADR-0011; workbook render review và
   screenshot baseline vẫn là điều kiện đóng gate trước pilot. Approval đầy đủ,
   export, offline và camera scanner thật chưa thuộc slice hiện tại; invalidation
-  đã được đóng riêng theo ADR-0006.
+  đã được đóng riêng theo ADR-0006. Store PWA phải giữ presentation handoff
+  selectors và check contract khi thay markup/CSS.
 
 ### Quyết định cần giữ nguyên
 

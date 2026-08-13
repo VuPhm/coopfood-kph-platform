@@ -10,7 +10,8 @@
     "build:admin": "npm --workspace apps/admin-web run build",
     "check:api-client": "tsc --noEmit -p packages/api-client/tsconfig.json",
     "check:admin": "tsc --noEmit -p apps/admin-web/tsconfig.json",
-    "check:store": "tsc --noEmit -p apps/store-pwa/tsconfig.json",
+    "check:store": "tsc --noEmit -p apps/store-pwa/tsconfig.json && npm run check:store-ui-contract",
+    "check:store-ui-contract": "node scripts/check-store-ui-contract.mjs",
     "test:store": "npm --workspace apps/store-pwa run test",
     "build:store": "npm --workspace apps/store-pwa run build"
   },
