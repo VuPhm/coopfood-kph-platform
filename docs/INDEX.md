@@ -5,6 +5,7 @@
 - [Trạng thái hiện tại](CURRENT_STATE.md)
 - [Công việc kế tiếp](NEXT.md)
 - [Roadmap](ROADMAP.md)
+- [Sổ ghi nhận có điều kiện](CONDITIONAL_NOTES.md)
 - [Vòng tiến hóa](EVOLUTION_LOOP.md)
 - [Quy trình phát triển](DEVELOPMENT_WORKFLOW.md)
 
