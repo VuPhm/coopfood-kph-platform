@@ -67,6 +67,8 @@ public class PrivatePhotoStorage {
 	public StoredPhoto store(UUID recordId, int ordinal, MultipartFile file, String storeCode, String storeName,
 		Instant lastModified) {
 		if (file == null || file.isEmpty()) throw new KphException("PHOTO_REQUIRED", "Ảnh minh chứng không được trống");
+		Path originalPath = null;
+		boolean originalWritten = false;
 		try {
 			byte[] original = file.getBytes();
 			BufferedImage source = readSupportedImage(original, file.getContentType());
@@ -74,15 +76,32 @@ public class PrivatePhotoStorage {
 			BufferedImage resized = resize(source);
 			byte[] stamped = jpeg(stamp(resized, storeCode, storeName, capturedAt));
 			String prefix = recordId + "/" + ordinal;
-			Path originalPath = root.resolve(prefix + ".original");
-			Path stampedPath = root.resolve(prefix + ".jpg");
-			Files.createDirectories(originalPath.getParent());
+			Path recordDirectory = root.resolve(recordId.toString()).normalize();
+			if (!recordDirectory.startsWith(root)) throw new KphException("PHOTO_NOT_FOUND", "Không tìm thấy ảnh KPH");
+			Files.createDirectories(recordDirectory);
+			Path realRoot = root.toRealPath();
+			Path realRecordDirectory = recordDirectory.toRealPath();
+			if (!realRecordDirectory.startsWith(realRoot)) {
+				throw new KphException("PHOTO_NOT_FOUND", "Không tìm thấy ảnh KPH");
+			}
+			originalPath = realRecordDirectory.resolve(ordinal + ".original");
+			Path stampedPath = realRecordDirectory.resolve(ordinal + ".jpg");
 			Files.write(originalPath, original, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+			originalWritten = true;
 			Files.write(stampedPath, stamped, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
 			return new StoredPhoto(prefix + ".original", prefix + ".jpg", original.length, stamped.length,
 				digest(original), digest(stamped), capturedAt);
 		} catch (IOException exception) {
+			if (originalWritten) cleanupAfterFailedWrite(originalPath, exception);
 			throw new KphException("PHOTO_PROCESSING_FAILED", "Không thể xử lý ảnh minh chứng", exception);
+		}
+	}
+
+	private void cleanupAfterFailedWrite(Path original, IOException failure) {
+		try {
+			Files.deleteIfExists(original);
+		} catch (IOException ignored) {
+			failure.addSuppressed(ignored);
 		}
 	}
 
@@ -93,10 +112,16 @@ public class PrivatePhotoStorage {
 	}
 
 	public byte[] read(String storageKey) {
+		if (storageKey == null || storageKey.isBlank()) {
+			throw new KphException("PHOTO_NOT_FOUND", "Không tìm thấy ảnh KPH");
+		}
 		try {
 			Path requested = root.resolve(storageKey).normalize();
 			if (!requested.startsWith(root)) throw new KphException("PHOTO_NOT_FOUND", "Không tìm thấy ảnh KPH");
-			return Files.readAllBytes(requested);
+			Path realRoot = root.toRealPath();
+			Path realRequested = requested.toRealPath();
+			if (!realRequested.startsWith(realRoot)) throw new KphException("PHOTO_NOT_FOUND", "Không tìm thấy ảnh KPH");
+			return Files.readAllBytes(realRequested);
 		} catch (IOException exception) {
 			throw new KphException("PHOTO_NOT_FOUND", "Không tìm thấy ảnh KPH", exception);
 		}
@@ -106,11 +131,23 @@ public class PrivatePhotoStorage {
 		if (contentType != null && !contentType.equals("image/jpeg") && !contentType.equals("image/png")) {
 			throw new KphException("PHOTO_TYPE_UNSUPPORTED", "Chỉ nhận ảnh JPEG hoặc PNG");
 		}
+		if (!isJpeg(bytes) && !isPng(bytes)) {
+			throw new KphException("PHOTO_TYPE_UNSUPPORTED", "Chỉ nhận ảnh JPEG hoặc PNG");
+		}
 		try (InputStream input = new ByteArrayInputStream(bytes)) {
 			BufferedImage image = ImageIO.read(input);
 			if (image == null) throw new KphException("PHOTO_INVALID", "File không phải ảnh JPEG/PNG hợp lệ");
 			return image;
 		}
+	}
+
+	private boolean isJpeg(byte[] bytes) {
+		return bytes.length >= 2 && (bytes[0] & 0xff) == 0xff && (bytes[1] & 0xff) == 0xd8;
+	}
+
+	private boolean isPng(byte[] bytes) {
+		return bytes.length >= 8 && (bytes[0] & 0xff) == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4e
+			&& bytes[3] == 0x47 && bytes[4] == 0x0d && bytes[5] == 0x0a && bytes[6] == 0x1a && bytes[7] == 0x0a;
 	}
 
 	private BufferedImage resize(BufferedImage source) {

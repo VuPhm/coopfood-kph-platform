@@ -225,7 +225,7 @@ class IdentitySecurityHttpTests {
 	}
 
 	@Test
-	void catalogAdminMutationRequiresCsrfAndLogoutInvalidatesSession() throws Exception {
+	void stateChangingAuthRequestsRequireCsrfAndLogoutInvalidatesSession() throws Exception {
 		UUID adminId = UUID.randomUUID();
 		insertUser(adminId, "catalog-admin", "mat-khau", "Catalog admin");
 		insertGlobalRole(adminId, "CATALOG_ADMIN");
@@ -234,6 +234,11 @@ class IdentitySecurityHttpTests {
 		mockMvc.perform(post("/api/admin/catalog/imports/preview").session(admin.session()))
 			.andExpect(status().isForbidden());
 		mockMvc.perform(post("/api/auth/logout").session(admin.session()))
+			.andExpect(status().isForbidden());
+		mockMvc.perform(get("/api/auth/me").session(admin.session()))
+			.andExpect(status().isOk());
+		mockMvc.perform(post("/api/auth/logout").session(admin.session()).cookie(admin.csrfCookie())
+				.header("X-XSRF-TOKEN", admin.csrfToken()))
 			.andExpect(status().isNoContent());
 		mockMvc.perform(get("/api/auth/me").session(admin.session()))
 			.andExpect(status().isUnauthorized());

@@ -1,6 +1,8 @@
 package vn.coopfood.kph.platform.kph;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Color;
@@ -8,6 +10,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
@@ -70,6 +73,59 @@ class PrivatePhotoStorageTests {
 		assertEquals(Instant.parse("2026-01-02T03:04:05Z"), stored.capturedAt());
 	}
 
+	@Test
+	void readRejectsPathTraversalOutsidePrivateMediaRoot() {
+		PrivatePhotoStorage storage = storage();
+
+		KphException exception = assertThrows(KphException.class, () -> storage.read("../outside-secret.txt"));
+
+		assertEquals("PHOTO_NOT_FOUND", exception.code());
+	}
+
+	@Test
+	void readRejectsSymlinkOutsidePrivateMediaRoot() throws Exception {
+		PrivatePhotoStorage storage = storage();
+		Path outside = mediaRoot.resolveSibling("outside-secret-" + UUID.randomUUID() + ".txt");
+		Path link = mediaRoot.resolve("linked-secret.txt");
+		Files.writeString(outside, "secret");
+		try {
+			Files.createSymbolicLink(link, outside);
+			KphException exception = assertThrows(KphException.class, () -> storage.read("linked-secret.txt"));
+			assertEquals("PHOTO_NOT_FOUND", exception.code());
+		} finally {
+			Files.deleteIfExists(link);
+			Files.deleteIfExists(outside);
+		}
+	}
+
+	@Test
+	void rejectsImageFormatsOutsideJpegAndPngEvenWhenMimeIsMissing() throws Exception {
+		PrivatePhotoStorage storage = storage();
+		MockMultipartFile gif = new MockMultipartFile("photos", "evidence.gif", null, gif(2, 2));
+
+		KphException exception = assertThrows(KphException.class,
+			() -> storage.store(UUID.randomUUID(), 1, gif, "CF-DEMO-001", "Co.op Food Demo 01", null));
+
+		assertEquals("PHOTO_TYPE_UNSUPPORTED", exception.code());
+	}
+
+	@Test
+	void failedStampedWriteCleansUpNewOriginalWithoutDeletingExistingFile() throws Exception {
+		PrivatePhotoStorage storage = storage();
+		UUID recordId = UUID.randomUUID();
+		Path recordDirectory = mediaRoot.resolve(recordId.toString());
+		Files.createDirectories(recordDirectory);
+		Path existingStamped = recordDirectory.resolve("1.jpg");
+		Files.write(existingStamped, new byte[] {1, 2, 3});
+
+		KphException exception = assertThrows(KphException.class,
+			() -> storage.store(recordId, 1, jpegFile(jpeg(20, 20, Color.WHITE)), "CF-DEMO-001", "Co.op Food Demo 01", null));
+
+		assertEquals("PHOTO_PROCESSING_FAILED", exception.code());
+		assertFalse(Files.exists(recordDirectory.resolve("1.original")));
+		assertTrue(Files.exists(existingStamped));
+	}
+
 	private PrivatePhotoStorage storage() {
 		return new PrivatePhotoStorage(mediaRoot.toString(), Clock.fixed(CONTROLLED_CLOCK, ZoneOffset.UTC));
 	}
@@ -94,6 +150,13 @@ class PrivatePhotoStorageTests {
 		for (int x = 0; x < width; x++) for (int y = 0; y < height; y++) image.setRGB(x, y, color.getRGB());
 		ByteArrayOutputStream output = new ByteArrayOutputStream();
 		ImageIO.write(image, "jpg", output);
+		return output.toByteArray();
+	}
+
+	private byte[] gif(int width, int height) throws IOException {
+		BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+		ByteArrayOutputStream output = new ByteArrayOutputStream();
+		ImageIO.write(image, "gif", output);
 		return output.toByteArray();
 	}
 
