@@ -1,6 +1,6 @@
 # Trạng thái hiện tại
 
-Cập nhật: 2026-08-13
+Cập nhật: 2026-08-14
 
 ## Giai đoạn
 
@@ -22,6 +22,10 @@ Baseline legacy extraction F1 đã hoàn tất ở mức tài liệu từ nhánh
 
 - Hệ thống mới phát triển ở repository độc lập.
 - Hình thái triển khai đầu tiên là modular monolith.
+- ADR-0012 chốt nguyên tắc lựa chọn kỹ thuật theo mức phù hợp, tiêu chuẩn và toàn
+  vòng đời: không tối ưu số dependency/framework tự thân, tránh cả
+  underengineering lẫn overengineering; bằng chứng gồm nghiệp vụ, bảo mật, tích
+  hợp, độ tin cậy, vận hành, bảo trì, provider, chi phí, roadmap và tải.
 - Backend ưu tiên Java/Spring Boot, PostgreSQL và object storage private.
 - Backend runtime là Java 21, Spring Boot 4.1.0 và Maven Wrapper 3.9.16 theo
   ADR-0005; F1 sẽ dùng Spring MVC executable JAR.
@@ -165,6 +169,10 @@ phải đọc chúng thành string exact. File thật không được đưa vào
   security HTTP tests khóa CSRF, role denial, inactive target, session revoke
   sau deactivate và audit metadata không chứa password/session; OpenAPI 0.4,
   generated client và docs check đã đồng bộ.
+- Ngày 2026-08-14, CSRF được siết theo chuẩn state-changing request: `POST
+  /api/auth/logout` không còn được miễn CSRF; security test xác nhận request thiếu
+  token bị từ chối nhưng logout có token vẫn hủy session. API client hiện có đã
+  gửi token cho mutation nên không đổi public contract.
 - F4-GATE-01 đang triển khai: thêm executable synthetic contract fixtures và pure
   policy tests cho date, KPH option matrix, image timestamp/resize manifest và
   Excel 16-column/O:Q/R/formula guard. Test class `GoldenFixtureContractTests`
@@ -178,6 +186,9 @@ phải đọc chúng thành string exact. File thật không được đưa vào
 - Screenshot product review vẫn pending; các feature cần cửa sổ sửa/duyệt hoặc
   override khẩn cấp vẫn bị gate tới khi policy đó được chốt. Online demo UI đã
   được mở theo ADR-0010 với phạm vi create/list rõ ràng.
+- Ngày 2026-08-14, product owner tạm hoãn screenshot/product review sang một
+  round UI riêng. Trạng thái vẫn là `pending-product-review`; round hiện tại chỉ
+  tiếp tục task kỹ thuật ngoài phạm vi thay đổi presentation/UI.
 
 ## F4-KPH-01 online demo slice đã hoàn tất
 
@@ -191,9 +202,12 @@ phải đọc chúng thành string exact. File thật không được đưa vào
 - Barcode found được resolve lại ở backend và snapshot SKU/tên/NCC; barcode
   không tìm thấy giữ `NOT_FOUND`, cho phép manual name/SKU/NCC và không gán product
   reference. `STORE_MANAGER` không được bypass membership.
-- Local private media adapter nhận JPEG/PNG, tạo original + stamped JPEG, resize
-  không upscale trong envelope `1280×720`, lưu checksum/key trong PostgreSQL và
-  phục vụ ảnh với `private, no-store`. Production object storage chưa được chọn.
+- Local private media adapter nhận đúng JPEG/PNG theo signature thực tế (không chỉ
+  MIME khai báo), tạo original + stamped JPEG, resize không upscale trong envelope
+  `1280×720`, lưu checksum/key trong PostgreSQL và phục vụ ảnh với `private,
+  no-store`. Boundary canonical path cũng chặn traversal qua symlink khi đọc/ghi;
+  lỗi ghi dẫn xuất cũng cleanup file original vừa tạo; production object storage
+  chưa được chọn.
 - Adapter local đã align technical baseline ADR-0011: ưu tiên EXIF
   `DateTimeOriginal`/`DateTimeDigitized`/`DateTime` → metadata text tương đương
   → `lastModified` → controlled clock, stamp JPEG hai dòng ở góc dưới trái với
@@ -220,6 +234,12 @@ phải đọc chúng thành string exact. File thật không được đưa vào
   tab selection, modal, date trigger và Escape; console không có error. Product
   screenshot review vẫn `pending-product-review`. `npm run test:store`,
   `npm run check:store` và `npm run build:store` pass.
+- Store PWA demo nay nhận `VITE_DEMO_BUSINESS_DATE=2026-01-16` riêng cho
+  screenshot evidence để đóng băng ngày hiển thị/default theo matrix; khi không
+  đặt biến thì vẫn dùng business clock `Asia/Ho_Chi_Minh`. Cấu hình không đổi
+  contract hay business date backend. Runtime smoke synthetic đã xác nhận lại
+  manager invalidation có reason/audit và mobile card layout; không có browser
+  console error.
 - ADR-0010 ghi rõ demo slice không đồng nghĩa screenshot product review đã
   approved. Offline sync, camera scanner thật, Excel export và approval đầy đủ
   vẫn là phần tiếp theo; invalidation đã có contract riêng trong F4-KPH-02.
@@ -232,3 +252,16 @@ phải đọc chúng thành string exact. File thật không được đưa vào
   database sạch/Testcontainers, gồm role denial, reason bắt buộc, audit và
   retry conflict. Excel export vẫn chưa triển khai; screenshot product review
   vẫn `pending-product-review`.
+- Runtime evidence sau F4-KPH-02 phát hiện tab loại phiếu active bị cắt ở
+  viewport mobile `390×844`. Store PWA đã bổ sung auto-reveal theo chiều ngang
+  sau đổi tab (không animation), giữ tab active trong vùng nhìn thấy và không
+  đổi API/schema. Browser smoke synthetic xác nhận cả hai tab active nằm trong
+  bounds của viewport; `npm run test:store`, `npm run check:store`,
+  `npm run build:store`, `./scripts/check-docs.sh` và backend `verify` 48 test
+  đều pass. Screenshot product review vẫn giữ `pending-product-review`.
+- Round handoff readiness đã khóa 14 `data-testid` seam cho login/workspace,
+  store context, create/history, lookup/photo và invalidation overlay bằng
+  `scripts/check-store-ui-contract.mjs`. Đây là seam kiểm thử/presentation,
+  không phải yêu cầu giữ DOM/CSS; UI legacy chỉ được chuyển sau khi đối chiếu
+  screen map/behavior inventory và giữ nguyên API, session authority, lifecycle
+  cùng accessibility policy.

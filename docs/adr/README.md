@@ -20,6 +20,7 @@ Trạng thái: `Proposed`, `Accepted`, `Rejected`, `Superseded`.
 | [0009](0009-identity-provisioning-boundary.md) | Accepted | Boundary provisioning user, store và membership |
 | [0010](0010-kph-online-demo-slice.md) | Accepted | KPH online demo slice và private media adapter local |
 | [0011](0011-kph-evidence-stamp-and-excel-baseline.md) | Accepted | Baseline tem ảnh và form Excel KPH từ legacy; chưa mở product approval |
+| [0012](0012-fit-for-purpose-engineering.md) | Accepted | Chọn kỹ thuật theo mức phù hợp, tiêu chuẩn và toàn vòng đời |
 
 Không sửa lịch sử của ADR đã accepted để thay đổi quyết định; tạo ADR mới và
 đánh dấu ADR cũ `Superseded`.

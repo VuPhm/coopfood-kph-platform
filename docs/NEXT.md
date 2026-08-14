@@ -24,12 +24,16 @@ khóa. Screenshot product review vẫn là gate trước pilot.
 
 ### Task cộng tác kế tiếp
 
-**F4-KPH-02 — closeout demo và acceptance evidence (đang triển khai).** Phần
-  workflow vô hiệu hóa đã có contract backend/UI và test; tiếp tục đóng evidence
-  runtime/screenshot. Excel export và approval đầy đủ vẫn chưa được mở trong
+**F4-KPH-02 — closeout kỹ thuật demo và acceptance evidence (đang triển khai).**
+  Phần workflow vô hiệu hóa đã có contract backend/UI và test; screenshot/product
+  review được defer sang round UI riêng, không tự chuyển sang `approved`. Round
+  hiện tại tiếp tục evidence và hardening kỹ thuật không thay đổi presentation/UI.
+  Excel export và approval đầy đủ vẫn chưa được mở trong
   slice này: export còn thiếu template/logo approved, còn approval state/cửa sổ
   thao tác chưa có policy hoàn chỉnh. Không mở offline sync hoặc production
-  infrastructure.
+  infrastructure. Trong round hiện tại, presentation handoff seam được khóa
+  bằng selector contract; round chuyển UI từ legacy chỉ mở sau khi đối chiếu
+  screen map/behavior inventory và không đổi API/domain contract.
 
 Không mở rộng sang offline sync hoặc production infrastructure trong task kế tiếp.
 `STORE_MANAGER` đúng membership vẫn là authority tạm thời duy nhất cho các thao
@@ -37,14 +41,15 @@ tác KPH theo ADR-0006; `CHAIN_ADMIN` không có bypass ngầm.
 
 Kết quả khảo sát legacy và technical baseline tem ảnh/form Excel nằm ở ADR-0011.
 Baseline này không mở export: legacy không có workbook/template và code export
-không chứng minh logo trong form. Bước kế tiếp vẫn là product review screenshot
-synthetic; chỉ sau khi duyệt render, provenance/template/logo và policy approver /
+không chứng minh logo trong form. Product review screenshot được theo dõi ở round
+UI riêng; chỉ sau khi duyệt render, provenance/template/logo và policy approver /
 phạm vi store / audit mới mở Excel hoặc full approval.
 
 ### Phạm vi
 
 - Golden fixture tổng hợp/ẩn danh và test contract thuần cho date/KPH/image/Excel.
-- Acceptance evidence cho các interaction/affordance cần giữ từ UI DNA.
+- Acceptance evidence kỹ thuật và contract hardening; interaction/affordance
+  visual sẽ xử lý trong round UI riêng.
 - Vô hiệu hóa batch có reason/audit, tenant isolation và role enforcement đã có
   executable evidence; không hard delete record hoặc ảnh.
 - Executable pure gate đã pass; online demo đã mở theo ADR-0010. Screenshot
@@ -73,9 +78,11 @@ phạm vi store / audit mới mở Excel hoặc full approval.
   approved khi chưa có render/product review.
 - Backend full suite, fixture test và docs check pass. Local media adapter đã có
   test executable cho decoder/stamper theo ADR-0011; workbook render review và
-  screenshot baseline vẫn là điều kiện đóng gate trước pilot. Approval đầy đủ,
+  screenshot baseline được defer sang round UI riêng nhưng vẫn là điều kiện đóng
+  gate trước pilot. Approval đầy đủ,
   export, offline và camera scanner thật chưa thuộc slice hiện tại; invalidation
-  đã được đóng riêng theo ADR-0006.
+  đã được đóng riêng theo ADR-0006. Store PWA phải giữ presentation handoff
+  selectors và check contract khi thay markup/CSS.
 
 ### Quyết định cần giữ nguyên
 

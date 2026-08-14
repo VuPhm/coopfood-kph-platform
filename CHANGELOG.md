@@ -72,3 +72,16 @@ trong Git và ADR.
   tenant/role enforcement cho `STORE_MANAGER`, reason bắt buộc, append-only
   audit/status history, OpenAPI/generated client và modal Store PWA; Excel export
   và approval đầy đủ vẫn để slice sau do contract/provenance chưa chốt.
+- F4-KPH-02 mobile evidence hardening: tab loại phiếu active tự cuộn vào vùng
+  nhìn thấy ở viewport hẹp, giữ ngữ cảnh TPCN/TPTS thao tác được mà không đổi
+  API hoặc schema.
+- F4-KPH-02 presentation handoff readiness: khóa 14 selector seam cho Store PWA
+  và thêm check để round chuyển UI từ legacy không làm mất biên behavior/API.
+- Security hardening: yêu cầu CSRF token cho `POST /api/auth/logout`; client
+  hiện có đã tương thích vì mọi mutation đều gửi token.
+- Private media hardening: xác nhận signature ảnh thực tế chỉ là JPEG/PNG, tránh
+  nhận nhầm format khác khi MIME bị thiếu hoặc khai báo không đáng tin cậy.
+- Private media path hardening: xác thực canonical path nằm trong media root để
+  chặn traversal qua symlink khi đọc/ghi ảnh.
+- Private media failure handling: cleanup file original vừa tạo nếu ghi stamped
+  thất bại, không xóa file đích đã tồn tại.

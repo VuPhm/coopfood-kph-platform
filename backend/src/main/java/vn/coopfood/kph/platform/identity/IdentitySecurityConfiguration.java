@@ -74,7 +74,7 @@ public class IdentitySecurityConfiguration {
 			.csrf(csrf -> csrf
 				.csrfTokenRepository(csrfTokenRepository)
 				.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
-				.ignoringRequestMatchers("/api/auth/login", "/api/auth/logout"))
+				.ignoringRequestMatchers("/api/auth/login"))
 			.authorizeHttpRequests(authorize -> authorize
 				.requestMatchers("/actuator/**", "/api/auth/login").permitAll()
 				.requestMatchers("/api/auth/logout", "/api/auth/me", "/api/stores/**", "/api/catalog/**")

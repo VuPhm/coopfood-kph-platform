@@ -5,6 +5,7 @@
 - [Trạng thái hiện tại](CURRENT_STATE.md)
 - [Công việc kế tiếp](NEXT.md)
 - [Roadmap](ROADMAP.md)
+- [Sổ ghi nhận có điều kiện](CONDITIONAL_NOTES.md)
 - [Vòng tiến hóa](EVOLUTION_LOOP.md)
 - [Quy trình phát triển](DEVELOPMENT_WORKFLOW.md)
 
@@ -19,12 +20,14 @@
 - [UI DNA legacy](legacy/UI_DNA.md)
 - [Behavior inventory legacy](legacy/BEHAVIOR_INVENTORY.md)
 - [Screen map legacy](legacy/SCREEN_MAP.md)
+- [Hợp đồng bàn giao presentation Store PWA](legacy/UI_HANDOFF_CONTRACT.md)
 - [Tương thích Excel legacy](legacy/EXCEL_COMPATIBILITY.md)
 - [Kế hoạch golden fixtures legacy](legacy/GOLDEN_FIXTURES_PLAN.md)
 - [Init prompt chuyển task](INIT_PROMPT.md)
 
 ## Kỹ thuật và chất lượng
 
+- [Nguyên tắc kỹ thuật](ENGINEERING_PRINCIPLES.md)
 - [Kiến trúc](ARCHITECTURE.md)
 - [Bảo mật](SECURITY.md)
 - [Chiến lược kiểm thử](TEST_STRATEGY.md)

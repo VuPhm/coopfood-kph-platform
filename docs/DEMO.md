@@ -18,6 +18,17 @@ KPH_DEMO_SEED=true KPH_MEDIA_ROOT=.local/demo-media \
 npm --workspace apps/store-pwa run dev -- --host 127.0.0.1
 ```
 
+Khi tạo evidence screenshot theo matrix F4, dùng business clock cố định từ seed:
+
+```bash
+VITE_DEMO_BUSINESS_DATE=2026-01-16 \
+  npm --workspace apps/store-pwa run dev -- --host 127.0.0.1
+```
+
+Biến này chỉ ảnh hưởng ngày hiển thị/default của Store PWA demo. Nếu không đặt,
+app vẫn hiển thị ngày hiện tại theo `Asia/Ho_Chi_Minh`; backend luôn quyết định
+và lưu ngày nghiệp vụ do request hợp lệ gửi lên.
+
 Mở [Store PWA](http://127.0.0.1:5174/) và đăng nhập:
 
 ```text

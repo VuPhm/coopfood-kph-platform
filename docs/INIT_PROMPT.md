@@ -9,11 +9,14 @@ Mục tiêu dài hạn: phát triển hệ thống KPH đa cửa hàng có catal
 chung, quét barcode để tự điền SKU + tên sản phẩm + NCC, tài khoản/phân quyền,
 cách ly dữ liệu cửa hàng, admin toàn chuỗi, import XLSX, ảnh, Excel tương thích và
 offline sync. Dự án do một người chính phối hợp coding agent; ưu tiên modular
-monolith có đường mở rộng, tránh cả làm tạm lẫn overengineering.
+monolith có đường mở rộng. Chọn công nghệ theo tiêu chuẩn, mức phù hợp, khả năng
+vận hành và bảo trì; tránh cả underengineering lẫn overengineering, không lấy ít
+dependency/framework làm mục tiêu tự thân.
 
 Trước mọi thay đổi:
 1. Đọc đầy đủ AGENTS.md.
-2. Đọc docs/CURRENT_STATE.md, docs/NEXT.md và docs/INDEX.md.
+2. Đọc docs/CURRENT_STATE.md, docs/NEXT.md, docs/ENGINEERING_PRINCIPLES.md và
+   docs/INDEX.md.
 3. Đọc docs/LEGACY_MIGRATION.md và docs/adr/README.md.
 4. Kiểm tra git status; không sửa/xóa thay đổi không thuộc task.
 
@@ -52,6 +55,9 @@ Task đầu tiên của bạn không phải viết lại UI ngay. Hãy:
 5. Chạy ./scripts/check-docs.sh, commit một baseline handoff rõ ràng và báo cáo
    file đã tạo, kiểm tra đã chạy, điều chưa chốt và bước tiếp theo.
 
-Không tạo microservice, Redis, queue, Kubernetes hoặc framework phụ không có nhu
-cầu đo được/ADR. Không sửa repo legacy. Không đưa file mẫu thật vào Git.
+Không tạo microservice, Redis, queue, Kubernetes hoặc framework phụ chỉ theo xu
+hướng hay giả định chưa kiểm chứng. Không né công nghệ phù hợp nếu contract,
+bảo mật, chuẩn tích hợp, độ tin cậy, vận hành, bảo trì, provider hoặc roadmap đã
+chứng minh nhu cầu và ADR ghi rõ trade-off. Không sửa repo legacy. Không đưa file
+mẫu thật vào Git.
 ```

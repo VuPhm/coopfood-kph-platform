@@ -12,8 +12,9 @@ chuỗi.
 
 - Giai đoạn: `F4 KPH online MVP đang triển khai`; F4-KPH-01 đã có Store PWA demo
   online end-to-end với session, catalog snapshot và ảnh private local.
-- Mục tiêu gần nhất: đóng screenshot acceptance, sau đó nối Excel export và
-  workflow approval/invalidation; offline sync vẫn để F5.
+- Mục tiêu gần nhất: đóng screenshot acceptance. Excel export và approval đầy đủ
+  vẫn bị khóa bởi product review/template-policy; invalidation online đã có,
+  offline sync vẫn để F5.
 - Backend runtime: Java 21, Spring Boot 4.1.0, Maven Wrapper 3.9.16; modular
   monolith + PostgreSQL.
 - Frontend: Store PWA và Admin Web trong cùng monorepo; API client dùng chung sinh
@@ -78,6 +79,7 @@ scripts/              Kiểm tra cục bộ và công cụ vận hành
 | Trạng thái và blocker | `docs/CURRENT_STATE.md` |
 | Công việc kế tiếp | `docs/NEXT.md` |
 | Phạm vi sản phẩm | `docs/PROJECT_CHARTER.md` |
+| Nguyên tắc chọn giải pháp | `docs/ENGINEERING_PRINCIPLES.md` |
 | Luật nghiệp vụ | `docs/DOMAIN_RULES.md` |
 | Kiến trúc | `docs/ARCHITECTURE.md` và ADR |
 | Dữ liệu/import | `docs/DATA_MODEL.md`, `docs/IMPORT_CONTRACT.md` |
@@ -92,5 +94,8 @@ scripts/              Kiểm tra cục bộ và công cụ vận hành
 - Một SKU có thể có nhiều barcode.
 - Mọi giao dịch KPH thuộc đúng một cửa hàng và được kiểm soát ở backend.
 - Phiếu lịch sử giữ snapshot SKU/tên sản phẩm/NCC tại thời điểm lập.
-- Thiết kế sẵn đường mở rộng, chỉ triển khai hạ tầng khi có nhu cầu đo được.
+- Chọn công nghệ theo chuẩn, mức phù hợp, khả năng vận hành và bảo trì; tránh cả
+  overengineering lẫn underengineering, không tối ưu số dependency tự thân.
+- Thiết kế sẵn đường mở rộng và triển khai hạ tầng khi có bằng chứng từ nghiệp
+  vụ, bảo mật, tích hợp, độ tin cậy, vận hành, bảo trì, provider hoặc tải.
 - Không đưa dữ liệu vận hành thật, thông tin nhân viên hoặc secret vào Git.

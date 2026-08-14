@@ -6,8 +6,9 @@
 
 1. `docs/CURRENT_STATE.md` — trạng thái thực tế, không suy đoán từ roadmap.
 2. `docs/NEXT.md` — mục tiêu đang được phép thực hiện.
-3. Tài liệu domain/module liên quan.
-4. ADR đã chấp nhận trong `docs/adr/`.
+3. `docs/ENGINEERING_PRINCIPLES.md` — tiêu chí chọn giải pháp và công nghệ.
+4. Tài liệu domain/module liên quan.
+5. ADR đã chấp nhận trong `docs/adr/`.
 
 Nếu tài liệu mâu thuẫn: hợp đồng nghiệp vụ và ADR được chấp nhận ưu tiên hơn
 roadmap; dừng và ghi rõ mâu thuẫn nếu không thể giải quyết an toàn.
@@ -55,8 +56,11 @@ roadmap; dừng và ghi rõ mâu thuẫn nếu không thể giải quyết an to
    không được sửa, phải thêm migration mới.
 3. Thay đổi public API phải cập nhật OpenAPI và generated client trong cùng PR.
 4. Thay đổi kiến trúc, dependency nền hoặc hợp đồng dữ liệu cần ADR.
-5. Không thêm Redis, queue, search engine, microservice hoặc Kubernetes khi chưa
-   có số liệu/ADR chứng minh nhu cầu.
+5. Chọn giải pháp theo `docs/ENGINEERING_PRINCIPLES.md`: không né framework,
+   thư viện hay hạ tầng phù hợp chỉ để giảm số dependency; đồng thời không thêm
+   Redis, queue, search engine, microservice, Kubernetes hoặc abstraction nền
+   khi chưa có bằng chứng phù hợp và ADR. Bằng chứng có thể đến từ nghiệp vụ,
+   bảo mật, chuẩn tích hợp, độ tin cậy, vận hành, bảo trì, provider hoặc tải.
 6. Không log secret, mật khẩu, session, ảnh hoặc dữ liệu cá nhân đầy đủ.
 7. Không đưa file dữ liệu thật vào repository; fixture phải tổng hợp hoặc ẩn danh.
 8. Không vô hiệu hóa test/bảo mật để làm CI xanh.

@@ -9,7 +9,7 @@ import {
   type StoreMembership,
   type UserResponse
 } from "@coopfood-kph/api-client";
-import { businessDateDisplay, formatApiDate, kphTypeLabel, kphTypeShortLabel, parseDisplayDate } from "./presentation";
+import { businessDateDisplayForDemo, formatApiDate, kphTypeLabel, kphTypeShortLabel, parseDisplayDate } from "./presentation";
 import "./styles.css";
 
 const api = createCatalogApiClient({ baseUrl: import.meta.env.VITE_API_BASE_URL ?? "" });
@@ -27,6 +27,7 @@ const workspaceStatus = $("#workspace-status");
 const recordCount = $("#record-count");
 const countTpcn = $("#count-tpcn");
 const countTpts = $("#count-tpts");
+const typeTabs = $(".type-tabs");
 const selectedCount = $("#selected-count");
 const selectAll = $("#select-all") as HTMLInputElement;
 const invalidateButton = $("#invalidate-kph") as HTMLButtonElement;
@@ -133,7 +134,7 @@ async function showAuthenticated(user: UserResponse): Promise<void> {
   if (!currentStore) throw new Error("Tài khoản chưa có membership cửa hàng đang hoạt động.");
   loginSection.classList.add("hidden");
   workspace.classList.remove("hidden");
-  $("#business-date").textContent = businessDateDisplay();
+  $("#business-date").textContent = businessDateDisplayForDemo(import.meta.env.VITE_DEMO_BUSINESS_DATE);
   userLabel.textContent = `${user.displayName} · ${user.username}`;
   storeLabel.textContent = `${currentStore.storeName} · ${currentStore.storeCode}`;
   storeRole.textContent = currentStore.role === "STORE_MANAGER" ? "Cửa hàng trưởng · có quyền quản lý phiếu" : "Nhân viên cửa hàng";
@@ -172,8 +173,22 @@ function renderRecords(): void {
   $("#type-tpts").classList.toggle("active", currentType === "TPTS");
   $("#type-tpcn").setAttribute("aria-selected", String(currentType === "TPCN"));
   $("#type-tpts").setAttribute("aria-selected", String(currentType === "TPTS"));
+  revealActiveTypeTab();
+  window.requestAnimationFrame(revealActiveTypeTab);
   recordTableBody.innerHTML = visibleRecords.map(renderTableRecord).join("");
   recordList.innerHTML = visibleRecords.map(renderMobileRecord).join("");
+}
+
+function revealActiveTypeTab(): void {
+  const activeTab = typeTabs.querySelector<HTMLElement>(".type-tab.active");
+  if (!activeTab) return;
+  const inset = 6;
+  const visibleLeft = typeTabs.scrollLeft + inset;
+  const visibleRight = typeTabs.scrollLeft + typeTabs.clientWidth - inset;
+  if (activeTab.offsetLeft < visibleLeft) typeTabs.scrollLeft = activeTab.offsetLeft - inset;
+  else if (activeTab.offsetLeft + activeTab.offsetWidth > visibleRight) {
+    typeTabs.scrollLeft = activeTab.offsetLeft + activeTab.offsetWidth - typeTabs.clientWidth + inset;
+  }
 }
 
 function renderTableRecord(record: KphRecordResponse): string {
@@ -264,7 +279,7 @@ function openModal(type: KphType): void {
   selectedProduct = null;
   modalTitle.textContent = `Tạo phiếu ${kphTypeLabel(type)}`;
   modalSubtitle.textContent = "Cửa hàng và người phát hiện được xác định từ phiên đăng nhập.";
-  $("#detected-date").value = businessDateDisplay();
+  $("#detected-date").value = businessDateDisplayForDemo(import.meta.env.VITE_DEMO_BUSINESS_DATE);
   $("#barcode").value = "";
   $("#manual-product-name").value = "";
   $("#manual-sku").value = "";

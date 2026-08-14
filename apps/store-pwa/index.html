@@ -8,7 +8,7 @@
   </head>
   <body>
     <main id="app" class="app-shell">
-      <section id="login-section" class="login-shell">
+      <section id="login-section" class="login-shell" data-testid="login-view">
         <p class="eyebrow">Co.op Food</p>
         <h1>Phiếu theo dõi hàng không phù hợp</h1>
         <p class="muted">Đăng nhập để làm việc đúng cửa hàng được cấp quyền.</p>
@@ -22,7 +22,7 @@
         </form>
       </section>
 
-      <div id="workspace" class="hidden">
+      <div id="workspace" class="hidden" data-testid="kph-workspace">
         <header class="brand-bar">
           <div class="brand-lockup">
             <p class="brand-mark">Co.op Food</p>
@@ -40,18 +40,18 @@
             <p class="eyebrow">Không gian làm việc</p>
             <h1 id="workspace-title">Phiếu theo dõi hàng không phù hợp</h1>
           </div>
-          <div class="store-context" aria-label="Cửa hàng từ session">
+          <div class="store-context" data-testid="store-context" aria-label="Cửa hàng từ session">
             <span class="store-context__label">Cửa hàng</span>
             <strong id="store-label"></strong>
             <span id="store-role" class="muted"></span>
           </div>
-          <div class="create-actions" aria-label="Tạo phiếu mới">
+          <div class="create-actions" data-testid="kph-create-actions" aria-label="Tạo phiếu mới">
             <button id="create-tpcn" class="button primary create-button" type="button"><span aria-hidden="true">＋</span> Thực phẩm khô &amp; khác</button>
             <button id="create-tpts" class="button secondary create-button" type="button"><span aria-hidden="true">＋</span> Thực phẩm tươi sống</button>
           </div>
         </section>
 
-        <section class="panel history-panel" aria-labelledby="history-title">
+        <section class="panel history-panel" data-testid="kph-history" aria-labelledby="history-title">
           <div class="section-heading">
             <div>
               <p class="eyebrow">Lịch sử cửa hàng</p>
@@ -60,17 +60,17 @@
             <p id="workspace-status" class="status" role="status" aria-live="polite"></p>
           </div>
 
-          <div class="type-tabs" role="tablist" aria-label="Loại phiếu">
+          <div class="type-tabs" data-testid="kph-type-tabs" role="tablist" aria-label="Loại phiếu">
             <button id="type-tpcn" class="type-tab active" type="button" role="tab" aria-selected="true"><span>Thực phẩm khô &amp; khác</span><strong id="count-tpcn">0</strong></button>
             <button id="type-tpts" class="type-tab" type="button" role="tab" aria-selected="false"><span>Thực phẩm tươi sống</span><strong id="count-tpts">0</strong></button>
           </div>
 
           <div class="history-tools">
-            <label class="select-all"><input id="select-all" type="checkbox" /> Chọn tất cả trong tab này</label>
+            <label class="select-all" data-testid="kph-select-all"><input id="select-all" type="checkbox" /> Chọn tất cả trong tab này</label>
             <span id="selected-count" class="selected-count">0 phiếu được chọn</span>
             <div class="history-tool-actions">
               <button id="export-kph" class="button secondary compact-button" type="button" disabled>Xuất Excel</button>
-              <button id="invalidate-kph" class="button danger compact-button" type="button" disabled>Vô hiệu hóa</button>
+              <button id="invalidate-kph" data-testid="kph-invalidate-action" class="button danger compact-button" type="button" disabled>Vô hiệu hóa</button>
             </div>
           </div>
           <p id="history-action-note" class="tool-note">Vô hiệu hóa cần quyền cửa hàng trưởng, chọn được nhiều phiếu cùng loại và luôn yêu cầu lý do audit. Xuất Excel sẽ mở ở slice kế tiếp.</p>
@@ -86,8 +86,8 @@
         </section>
       </div>
 
-      <div id="modal-backdrop" class="modal-backdrop hidden">
-        <section id="kph-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div id="modal-backdrop" class="modal-backdrop hidden" data-testid="kph-create-modal-backdrop">
+        <section id="kph-modal" class="modal" data-testid="kph-create-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
           <div class="modal-header">
             <div><p class="eyebrow">Tạo phiếu</p><h2 id="modal-title"></h2><p id="modal-subtitle" class="muted small"></p></div>
             <button id="close-modal" class="icon-button" type="button" aria-label="Đóng">×</button>
@@ -96,7 +96,7 @@
             <section class="form-section">
               <div class="section-label"><span>1</span><h3>Thông tin phát hiện</h3></div>
               <label for="barcode">Barcode / UPC</label>
-              <div class="inline-field"><input id="barcode" type="text" inputmode="numeric" placeholder="Quét hoặc nhập barcode" /><button id="lookup-button" class="button secondary" type="button">Tra barcode</button></div>
+              <div class="inline-field" data-testid="kph-barcode-lookup"><input id="barcode" type="text" inputmode="numeric" placeholder="Quét hoặc nhập barcode" /><button id="lookup-button" class="button secondary" type="button">Tra barcode</button></div>
               <p id="lookup-status" class="status" role="status" aria-live="polite"></p>
               <div id="catalog-card" class="catalog-card hidden"></div>
               <div id="manual-fields" class="manual-fields hidden">
@@ -117,7 +117,7 @@
 
             <section class="form-section"><div class="section-label"><span>3</span><h3>Tình trạng</h3></div><div id="condition-options" class="choice-grid"></div><input id="condition-detail" class="conditional-input hidden" type="text" maxlength="255" placeholder="Mô tả tình trạng (tùy chọn)" /></section>
             <section class="form-section"><div class="section-label"><span>4</span><h3>Biện pháp</h3></div><div id="resolution-options" class="choice-grid"></div><input id="resolution-detail" class="conditional-input hidden" type="text" maxlength="255" placeholder="Mô tả biện pháp (tùy chọn)" /></section>
-            <section class="form-section"><div class="section-label"><span>5</span><h3>Ảnh minh chứng</h3></div><label class="upload-box" for="photos"><span><strong>Chụp ảnh hoặc chọn từ thư viện</strong><small>JPEG/PNG · tối đa 3 ảnh</small></span><span class="upload-box__action">Chọn ảnh</span></label><input id="photos" class="sr-only" type="file" accept="image/jpeg,image/png" capture="environment" multiple required /><div id="photo-preview" class="photo-preview"></div></section>
+            <section class="form-section"><div class="section-label"><span>5</span><h3>Ảnh minh chứng</h3></div><label class="upload-box" data-testid="kph-photo-upload" for="photos"><span><strong>Chụp ảnh hoặc chọn từ thư viện</strong><small>JPEG/PNG · tối đa 3 ảnh</small></span><span class="upload-box__action">Chọn ảnh</span></label><input id="photos" class="sr-only" type="file" accept="image/jpeg,image/png" capture="environment" multiple required /><div id="photo-preview" class="photo-preview"></div></section>
             <section class="form-section"><label for="note">Ghi chú (tùy chọn)</label><textarea id="note" rows="2" maxlength="255"></textarea></section>
             <p id="form-status" class="status" role="status" aria-live="polite"></p>
             <div class="modal-footer"><button id="cancel-modal" class="button secondary" type="button">Hủy</button><button id="save-button" class="button primary" type="submit">Lưu phiếu</button></div>
@@ -127,8 +127,8 @@
 
       <div id="image-backdrop" class="image-backdrop hidden" role="dialog" aria-modal="true" aria-label="Xem ảnh minh chứng"><button id="close-image" class="image-close" type="button" aria-label="Đóng ảnh">×</button><img id="image-viewer" alt="Ảnh minh chứng phóng to" /></div>
 
-      <div id="invalidate-backdrop" class="modal-backdrop hidden">
-        <section id="invalidate-modal" class="modal invalidate-modal" role="dialog" aria-modal="true" aria-labelledby="invalidate-title">
+      <div id="invalidate-backdrop" class="modal-backdrop hidden" data-testid="kph-invalidate-modal-backdrop">
+        <section id="invalidate-modal" class="modal invalidate-modal" data-testid="kph-invalidate-modal" role="dialog" aria-modal="true" aria-labelledby="invalidate-title">
           <div class="modal-header"><div><p class="eyebrow">Workflow KPH</p><h2 id="invalidate-title">Vô hiệu hóa phiếu</h2><p id="invalidate-summary" class="muted small"></p></div><button id="close-invalidate" class="icon-button" type="button" aria-label="Đóng">×</button></div>
           <form id="invalidate-form" class="modal-body"><label for="invalidate-reason">Lý do vô hiệu hóa</label><textarea id="invalidate-reason" rows="4" required placeholder="Nhập lý do để lưu vào audit"></textarea><p id="invalidate-status" class="status" role="status" aria-live="polite"></p><div class="modal-footer"><button id="cancel-invalidate" class="button secondary" type="button">Hủy</button><button id="invalidate-submit" class="button danger" type="submit">Vô hiệu hóa</button></div></form>
         </section>
